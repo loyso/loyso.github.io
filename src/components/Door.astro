@@ -1,0 +1,5 @@
+---
+/** A link that reads as plain text until a pointer or the keyboard finds it. */
+const { href } = Astro.props as { href: string };
+---
+<a class="door" href={href}><slot /></a>

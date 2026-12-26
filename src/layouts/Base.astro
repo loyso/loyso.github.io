@@ -10,8 +10,8 @@ import { site, comparing } from '../site.config';
 import Emblem from '../components/Emblem.astro';
 import Compare from '../components/Compare.astro';
 
-interface Props { title?: string; description?: string; lang?: 'en' | 'ru'; type?: 'website' | 'article'; noindex?: boolean }
-const { title, description = site.description, lang = 'en', type = 'website', noindex = false } = Astro.props;
+interface Props { title?: string; description?: string; lang?: 'en' | 'ru'; type?: 'website' | 'article'; noindex?: boolean; author?: string }
+const { title, description = site.description, lang = 'en', type = 'website', noindex = false, author } = Astro.props;
 const url = new URL(Astro.url.pathname, Astro.site);
 const here = Astro.url.pathname;
 ---
@@ -22,6 +22,8 @@ const here = Astro.url.pathname;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title ? `${title} · ${site.name}` : site.name}</title>
     <meta name="description" content={description} />
+    {author && <meta name="author" content={author} />}
+    {author && <meta property="article:author" content={author} />}
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={url} />
     <link rel="alternate" type="application/rss+xml" title={site.name} href="/rss.xml" />

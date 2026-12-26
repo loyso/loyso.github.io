@@ -207,6 +207,19 @@ a.tag:hover { text-decoration: underline; }
 .d-fill { fill: var(--mark); stroke: var(--text); stroke-width: 3; }
 .d-head { fill: var(--text); }
 
+/* a link that looks like the text around it until it is found */
+.door { color: inherit; text-decoration: none; }
+.door:is(:hover, :focus-visible, :active) { color: var(--bg); background: var(--text); box-shadow: 0 0 0 .18em var(--text); outline: 0; }
+
+/* the author of a piece by someone else */
+.credit { border-top: var(--line); margin: 2.4em 0 0; padding-top: 14px; }
+.credit b { display: block; font: 800 32px/1.1 var(--head); }
+
+/* a short piece with no contents list: one centered column, larger text */
+.a-grid.bare.bare { grid-template-columns: minmax(0, 760px); }
+.a-grid.bare.bare > .prose-col { grid-column: 1; padding-block: 48px 32px; }
+.a-grid.bare .prose { font-size: clamp(19px, 2vw, 23px); line-height: 1.6; }
+
 /* side notes: in the margin when there is room, behind a tap on small screens */
 .side-ref { counter-increment: side; cursor: pointer; font: 700 .72em/1 var(--mono); vertical-align: super; color: var(--accent); padding: 7px 5px; margin: -7px -2px; }
 .side-ref::after { content: '[' counter(side, lower-alpha) ']'; }

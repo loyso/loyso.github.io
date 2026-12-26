@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Cover from '../components/Cover.astro';
 import EntryList from '../components/EntryList.astro';
-import { allWriting, iso, minutes, numberOf, showDate, ui, urlOf } from '../lib/writing';
+import { allWriting, byOrTime, iso, numberOf, showDate, urlOf } from '../lib/writing';
 import { site, topics, type Topic } from '../site.config';
 const entries = await allWriting();
 const [lead, ...rest] = entries;
@@ -24,7 +24,7 @@ const numbers = await numberOf();
         <span>{numbers.get(lead.id)}</span>
         <a class="tag" href={`/topics/${lead.data.topic}/`}>{topics[lead.data.topic]}</a>
         <time datetime={iso(lead.data.date)}>{showDate(lead.data.date, lead.data.lang)}</time>
-        <span>{ui(lead.data.lang).read(minutes(lead))}</span>
+        <span>{byOrTime(lead)}</span>
       </div>
     </section>
   ) : (

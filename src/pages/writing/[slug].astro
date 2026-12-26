@@ -3,6 +3,7 @@ import { render } from 'astro:content';
 import { allWriting } from '../../lib/writing';
 import Article from '../../layouts/Article.astro';
 import Callout from '../../components/Callout.astro';
+import Door from '../../components/Door.astro';
 import Figure from '../../components/Figure.astro';
 import Side from '../../components/Side.astro';
 import Table from '../../components/Table.astro';
@@ -14,5 +15,5 @@ const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
 ---
 <Article entry={entry} headings={headings}>
-  <Content components={{ Callout, Figure, Side, table: Table, pre: Pre }} />
+  <Content components={{ Callout, Door, Figure, Side, table: Table, pre: Pre }} />
 </Article>

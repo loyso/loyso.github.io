@@ -1,6 +1,6 @@
 ---
 import type { Entry } from '../lib/writing';
-import { urlOf, numberOf, showDate, minutes, ui, iso } from '../lib/writing';
+import { byOrTime, iso, numberOf, showDate, urlOf } from '../lib/writing';
 import { topics } from '../site.config';
 import Cover from './Cover.astro';
 const { entries } = Astro.props as { entries: Entry[] };
@@ -17,7 +17,7 @@ const numbers = await numberOf();
           <span>{numbers.get(e.id)}</span>
           <a class="tag" href={`/topics/${e.data.topic}/`}>{topics[e.data.topic]}</a>
           <time datetime={iso(e.data.date)}>{showDate(e.data.date, e.data.lang)}</time>
-          <span>{ui(e.data.lang).read(minutes(e))}</span>
+          <span>{byOrTime(e)}</span>
         </div>
       </div>
     </li>

@@ -14,6 +14,9 @@ export async function numberOf(): Promise<Map<string, string>> {
 
 export const iso = (d: Date) => d.toISOString().slice(0, 10);
 
+/** What the last cell of a listing says: the author of someone else's piece, otherwise the reading time. */
+export const byOrTime = (e: Entry) => e.data.by ?? ui(e.data.lang).read(minutes(e));
+
 export const urlOf = (e: { id: string }) => `/writing/${e.id}/`;
 
 export function minutes(e: Entry): number {

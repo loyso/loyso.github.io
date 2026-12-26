@@ -2,12 +2,12 @@
 import 'katex/dist/katex-swap.min.css';
 import type { MarkdownHeading } from 'astro';
 import type { Entry } from '../lib/writing';
-import { iso, minutes, numberOf, showDate, ui } from '../lib/writing';
+import { byOrTime, iso, numberOf, showDate, ui } from '../lib/writing';
 import Base from './Base.astro';
 import Cover from '../components/Cover.astro';
 import { topics } from '../site.config';
 const { entry, headings } = Astro.props as { entry: Entry; headings: MarkdownHeading[] };
-const { title, description, date, updated, topic, lang, translation, sample } = entry.data;
+const { title, description, date, updated, topic, lang, translation, sample, by, source } = entry.data;
 const t = ui(lang);
 const toc: { slug: string; text: string; sub: MarkdownHeading[] }[] = [];
 for (const h of headings) {
@@ -17,7 +17,7 @@ for (const h of headings) {
 }
 const number = (await numberOf()).get(entry.id);
 ---
-<Base title={title} description={description} lang={lang} type="article" noindex={sample}>
+<Base title={title} description={description} lang={lang} type="article" author={by} noindex={sample}>
   <article data-topic={topic} data-copy={t.copy} data-copied={t.copied}>
     <header>
       <div class="lead">
@@ -32,11 +32,11 @@ const number = (await numberOf()).get(entry.id);
         <a class="tag" href={`/topics/${topic}/`}>{topics[topic]}</a>
         <time datetime={iso(date)}>{showDate(date, lang)}</time>
         {updated && <span>{t.updated} <time datetime={iso(updated)}>{showDate(updated, lang)}</time></span>}
-        <span>{t.read(minutes(entry))}</span>
+        <span>{byOrTime(entry)}</span>
         {translation && <a href={`/writing/${translation.id}/`}>{t.other}</a>}
       </div>
     </header>
-    <div class="a-grid">
+    <div class:list={['a-grid', { bare: toc.length < 2 }]}>
       {toc.length > 1 && (
         <details class="toc" open><div class="toc-in">
           <summary>{t.contents}</summary>
@@ -52,6 +52,7 @@ const number = (await numberOf()).get(entry.id);
       <div class="prose-col">
         {sample && <p class="sample">{t.sample}</p>}
         <div class="prose"><slot /></div>
+        {by && <p class="credit"><b>{by}</b>{source && <span>{source}</span>}</p>}
       </div>
     </div>
   </article>

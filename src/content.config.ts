@@ -12,6 +12,9 @@ const writing = defineCollection({
     topic: z.enum(['engineering', 'systems', 'research', 'ideas']),
     /** Overrides the cover chosen by the site setting. */
     cover: z.enum(['interlock', 'monolith', 'gears', 'reactor']).optional(),
+    /** Someone else's work: who wrote it, and where it comes from. */
+    by: z.string().optional(),
+    source: z.string().optional(),
     lang: z.enum(['en', 'ru']).default('en'),
     /** The same piece in the other language. */
     translation: reference('writing').optional(),
