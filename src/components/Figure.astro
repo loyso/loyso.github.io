@@ -1,0 +1,5 @@
+---
+/** Wraps a drawing or an interactive figure. `wide` lets it run into the margin. `plain` drops the tinted panel. */
+const { caption, wide = false, plain = false } = Astro.props as { caption?: string; wide?: boolean; plain?: boolean };
+---
+<figure class:list={{ wide }}><div class:list={{ art: !plain }}><slot /></div>{caption && <figcaption>{caption}</figcaption>}</figure>

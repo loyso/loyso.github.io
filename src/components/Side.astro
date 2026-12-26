@@ -1,0 +1,5 @@
+---
+/** A side note. Sits in the margin on a wide screen and opens on tap on a small one. */
+const { label = 'Show side note' } = Astro.props as { label?: string };
+---
+<label class="side-ref"><input type="checkbox" aria-label={label} /></label><span class="side"><slot /></span>

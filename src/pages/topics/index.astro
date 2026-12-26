@@ -1,0 +1,19 @@
+---
+import Base from '../../layouts/Base.astro';
+import EntryList from '../../components/EntryList.astro';
+import { allWriting } from '../../lib/writing';
+import { topics, type Topic } from '../../site.config';
+const entries = await allWriting();
+---
+<Base title="Topics">
+    <h1 class="page-h">Topics</h1>
+    {(Object.keys(topics) as Topic[]).map((t) => {
+      const here = entries.filter((e) => e.data.topic === t);
+      return (
+        <section>
+          <h2 class="topic-h" data-topic={t}><a href={`/topics/${t}/`}>{topics[t]}</a></h2>
+          {here.length ? <EntryList entries={here} /> : <p class="empty">Nothing here yet.</p>}
+        </section>
+      );
+    })}
+</Base>

@@ -1,0 +1,17 @@
+---
+import type { Topic } from '../site.config';
+import { drawCover, machineOf, machines, type MachineName } from '../art/machines';
+import { site, comparing } from '../site.config';
+interface Props { seed: string; topic: Topic; machine?: MachineName }
+/** `machine` comes from an article's own `cover:` line. */
+const { seed, topic, machine } = Astro.props;
+const own = machine ?? machineOf[topic];
+const shown = machine || site.cover === 'topic' ? own : site.cover;
+const names = comparing ? (Object.keys(machines) as MachineName[]) : [shown];
+---
+<div class="cover" data-topic={topic} aria-hidden="true">
+  {names.map((name) => {
+    const { box, art } = drawCover(name, seed, topic);
+    return <svg data-art={comparing ? name : undefined} data-own={comparing && name === own ? '' : undefined} viewBox={box} set:html={art} />;
+  })}
+</div>

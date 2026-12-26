@@ -1,0 +1,18 @@
+---
+import { render } from 'astro:content';
+import { allWriting } from '../../lib/writing';
+import Article from '../../layouts/Article.astro';
+import Callout from '../../components/Callout.astro';
+import Figure from '../../components/Figure.astro';
+import Side from '../../components/Side.astro';
+import Table from '../../components/Table.astro';
+import Pre from '../../components/Pre.astro';
+export async function getStaticPaths() {
+  return (await allWriting()).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+---
+<Article entry={entry} headings={headings}>
+  <Content components={{ Callout, Figure, Side, table: Table, pre: Pre }} />
+</Article>

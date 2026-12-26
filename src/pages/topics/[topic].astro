@@ -1,0 +1,15 @@
+---
+import Base from '../../layouts/Base.astro';
+import EntryList from '../../components/EntryList.astro';
+import { allWriting } from '../../lib/writing';
+import { topics, type Topic } from '../../site.config';
+export function getStaticPaths() {
+  return Object.keys(topics).map((topic) => ({ params: { topic } }));
+}
+const topic = Astro.params.topic as Topic;
+const entries = (await allWriting()).filter((e) => e.data.topic === topic);
+---
+<Base title={topics[topic]}>
+    <h1 class="page-h">{topics[topic]}</h1>
+    {entries.length ? <EntryList entries={entries} /> : <p class="empty">Nothing here yet.</p>}
+</Base>

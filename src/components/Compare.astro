@@ -1,0 +1,57 @@
+---
+/** Only in the comparison build: tries palettes and ornaments on the real pages. */
+import { palettes, site } from '../site.config';
+import { machines } from '../art/machines';
+const sets = [
+  { key: 'palette', title: 'Colors', items: Object.entries(palettes), on: site.palette },
+  { key: 'cover', title: 'Covers', items: [['topic', 'By topic'], ...Object.entries(machines).map(([id, m]) => [id, m.name])], on: site.cover },
+];
+---
+<div class="compare" role="region" aria-label="Preview options">
+  {sets.map((s) => (
+    <div class="row" role="group" aria-label={s.title}>
+      <b>{s.title}</b>
+      {s.items.map(([id, name]) => (
+        <button type="button" data-set={s.key} data-value={id} aria-pressed={id === s.on ? 'true' : 'false'}>
+          {s.key === 'palette' && <span class="dots" data-palette={id}><i /><i /><i /><i /></span>}{name}
+        </button>
+      ))}
+    </div>
+  ))}
+</div>
+<style is:global>
+  .compare { position: sticky; bottom: 0; z-index: 4; background: var(--bg); border-top: var(--line); padding: 4px 0 max(6px, env(safe-area-inset-bottom, 0px)); }
+  .compare .row { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding: 3px var(--gutter); scrollbar-width: none; }
+  .compare b { font: 700 14px var(--mono); flex: none; width: 62px; }
+  .compare button { flex: none; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 13px; border: 1px solid var(--text); background: var(--bg); color: var(--text); font: 500 14px var(--mono); cursor: pointer; }
+  .compare button[aria-pressed='true'] { background: var(--text); color: var(--bg); }
+  .dots { display: flex; }
+  .dots i { width: 9px; height: 16px; background: var(--engineering); margin-right: 1px; }
+  .dots i:nth-child(2) { background: var(--systems); } .dots i:nth-child(3) { background: var(--research); } .dots i:nth-child(4) { background: var(--ideas); }
+  html[data-cover='topic'] .cover svg[data-art]:not([data-own]),
+  html[data-cover='interlock'] .cover svg[data-art]:not([data-art='interlock']),
+  html[data-cover='monolith'] .cover svg[data-art]:not([data-art='monolith']),
+  html[data-cover='gears'] .cover svg[data-art]:not([data-art='gears']),
+  html[data-cover='reactor'] .cover svg[data-art]:not([data-art='reactor']) { display: none; }
+</style>
+<script is:inline>
+  (() => {
+    const root = document.documentElement;
+    const set = (k, v) => {
+      root.dataset[k] = v;
+      document.querySelectorAll(`[data-set="${k}"]`).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.value === v)));
+    };
+    for (const k of ['palette', 'cover']) {
+      let v = null;
+      try { v = localStorage.getItem('compare-' + k); } catch {}
+      if (v && document.querySelector(`[data-set="${k}"][data-value="${CSS.escape(v)}"]`)) set(k, v);
+    }
+    document.querySelector('.compare').addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      set(b.dataset.set, b.dataset.value);
+      b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      try { localStorage.setItem('compare-' + b.dataset.set, b.dataset.value); } catch {}
+    });
+  })();
+</script>

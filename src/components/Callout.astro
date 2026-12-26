@@ -1,0 +1,4 @@
+---
+const { title } = Astro.props as { title?: string };
+---
+<aside class="callout">{title && <div class="t">{title}</div>}<div class="b"><slot /></div></aside>

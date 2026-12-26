@@ -1,0 +1,97 @@
+/* Every color on the site lives here.
+   light-dark(light, dark) follows the reader's system setting by itself.
+   --accent: links and controls. --second: code strings and the second line in a figure.
+   --engineering .. --ideas: one color per topic, used on tags, cover art and figures.
+   --on-engineering .. --on-ideas: the text color that goes on top of each.
+   --concrete: the gray of the machines. --shade: what the side faces of a cube are darkened with.
+   --side, --back: how much of its own color each side face keeps.
+   --tint: how much topic color goes into the light panel behind a cover or a figure.
+   After changing a value run `npm run check`: it fails when text gets too faint to read. */
+
+[data-palette='suprematist'] {
+  --bg: light-dark(#f3eee2, #141210);
+  --text: light-dark(#141210, #f3eee2);
+  --accent: light-dark(#b8221a, #ff6a55);
+  --surface: light-dark(#e3dfd3, #2a2825);
+  --muted: light-dark(#4e4b47, #aca89f);
+  --second: light-dark(#1f4e9e, #8fb4f2);
+  --engineering: light-dark(#cf2a1f, #d93a2c);
+  --systems: light-dark(#1f4e9e, #3568bd);
+  --research: light-dark(#e9b31c, #edbb2c);
+  --ideas: light-dark(#3b3733, #efe8d8);
+  --concrete: light-dark(#cfc8b8, #8f897c);
+  --on-engineering: light-dark(#ffffff, #000000);
+  --on-systems: light-dark(#ffffff, #ffffff);
+  --on-research: light-dark(#000000, #000000);
+  --on-ideas: light-dark(#ffffff, #000000);
+  --shade: light-dark(#141210, #0b0a09);
+  --side: 70%;
+  --tint: 7%;
+  --back: 45%;
+}
+
+[data-palette='cubist'] {
+  --bg: light-dark(#efe7d6, #1c1713);
+  --text: light-dark(#241c15, #eadfcb);
+  --accent: light-dark(#85481a, #e0a458);
+  --surface: light-dark(#e1d9c8, #312b25);
+  --muted: light-dark(#595147, #a89f90);
+  --second: light-dark(#4d5f5c, #a9bab6);
+  --engineering: light-dark(#c08a45, #c08a45);
+  --systems: light-dark(#7f8f8c, #7f8f8c);
+  --research: light-dark(#e0c184, #e0c184);
+  --ideas: light-dark(#7a5636, #8f6842);
+  --concrete: light-dark(#b9af9a, #8d8575);
+  --on-engineering: light-dark(#000000, #000000);
+  --on-systems: light-dark(#000000, #000000);
+  --on-research: light-dark(#000000, #000000);
+  --on-ideas: light-dark(#ffffff, #ffffff);
+  --shade: light-dark(#1e1712, #110d0a);
+  --side: 70%;
+  --tint: 7%;
+  --back: 45%;
+}
+
+[data-palette='reactor-4'] {
+  --bg: light-dark(#e8eae0, #121715);
+  --text: light-dark(#1b211e, #e1e6db);
+  --accent: light-dark(#a33e12, #f08a4b);
+  --surface: light-dark(#dadcd2, #272c29);
+  --muted: light-dark(#505550, #9fa49c);
+  --second: light-dark(#2f5f66, #8fc4ca);
+  --engineering: light-dark(#d2571e, #d9622a);
+  --systems: light-dark(#7fb0a0, #86b8a7);
+  --research: light-dark(#e8be2a, #ebc43a);
+  --ideas: light-dark(#4f7f86, #5b8f96);
+  --concrete: light-dark(#b4b5aa, #858880);
+  --on-engineering: light-dark(#000000, #000000);
+  --on-systems: light-dark(#000000, #000000);
+  --on-research: light-dark(#000000, #000000);
+  --on-ideas: light-dark(#000000, #000000);
+  --shade: light-dark(#16201c, #0a0f0d);
+  --side: 70%;
+  --tint: 7%;
+  --back: 45%;
+}
+
+[data-palette='red-forest'] {
+  --bg: light-dark(#eee6da, #18110c);
+  --text: light-dark(#20160f, #ebdfcf);
+  --accent: light-dark(#9c3514, #ee8449);
+  --surface: light-dark(#e0d7cc, #2d261f);
+  --muted: light-dark(#564c44, #a79d91);
+  --second: light-dark(#4f5b3b, #b3c08f);
+  --engineering: light-dark(#b9441d, #c24e24);
+  --systems: light-dark(#6f7b5a, #7c8965);
+  --research: light-dark(#e39a3b, #e8a447);
+  --ideas: light-dark(#8c7f70, #9a8c7c);
+  --concrete: light-dark(#bdb4a6, #857b6d);
+  --on-engineering: light-dark(#ffffff, #ffffff);
+  --on-systems: light-dark(#000000, #000000);
+  --on-research: light-dark(#000000, #000000);
+  --on-ideas: light-dark(#000000, #000000);
+  --shade: light-dark(#1e130c, #0d0805);
+  --side: 70%;
+  --tint: 7%;
+  --back: 45%;
+}

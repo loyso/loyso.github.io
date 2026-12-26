@@ -1,0 +1,10 @@
+---
+import Base from '../../layouts/Base.astro';
+import EntryList from '../../components/EntryList.astro';
+import { allWriting } from '../../lib/writing';
+const entries = await allWriting();
+---
+<Base title="Writing">
+    <h1 class="page-h">Writing</h1>
+    {entries.length ? <EntryList entries={entries} /> : <p class="empty">Nothing published yet.</p>}
+</Base>
