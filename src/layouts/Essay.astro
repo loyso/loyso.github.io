@@ -1,0 +1,39 @@
+---
+import mathCss from 'katex/dist/katex-swap.min.css?url';
+import Base from './Base.astro';
+import Cover from '../components/Cover.astro';
+import Langs from '../components/Langs.astro';
+import { homeOf, langOf, slugOf, urlOf, type Version } from '../lib/addresses';
+import type { Essay } from '../lib/essays';
+import { tie } from '../lib/type.mjs';
+import { isoDate, showDate, words } from '../lib/words';
+/** `versions` holds the essay's address in every language it has. */
+const { essay, versions } = Astro.props as { essay: Essay; versions: Version[] };
+const { title, description, date, updated, topic, by, source, cover } = essay.data;
+const lang = langOf(essay), t = words[lang];
+/** Math brings its own styles, so only an essay with a formula loads them. */
+const hasMath = essay.body?.includes('$$');
+---
+<Base title={title} description={description} lang={lang} type="article" author={by} date={date} imageAlt={title} alternates={versions}>
+  {hasMath && <link slot="head" rel="stylesheet" href={mathCss} />}
+  <article data-topic={topic} data-copy={t.copy} data-copied={t.copied}>
+    <h1>{tie(title)}</h1>
+    <p class="meta">
+      {by && <>{by} · </>}<time datetime={isoDate(date)}>{showDate(date, lang)}</time>
+      {updated && <> · {t.updated} <time datetime={isoDate(updated)}>{showDate(updated, lang)}</time></>}
+      {versions.length > 1 && <> · <Langs versions={versions} lang={lang} /></>}
+    </p>
+    <Cover seed={slugOf(essay)} topic={topic} machine={cover} />
+    <div class="prose">
+      <slot />
+      {by && <p class="credit">{by}{source && <>, {source}</>}</p>}
+    </div>
+    <footer class="end">
+      <a href={homeOf(lang)}>{t.all}</a>
+      <button class="share" type="button" data-link={new URL(urlOf(essay), Astro.site)} data-label={t.link} data-done={t.copied}>{t.link}</button>
+    </footer>
+  </article>
+  <script>
+    import '../lib/copy';
+  </script>
+</Base>

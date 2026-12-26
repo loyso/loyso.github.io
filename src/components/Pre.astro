@@ -1,5 +1,4 @@
 ---
 const { class: cls, style, ...rest } = Astro.props;
-const lang = rest['data-language'];
 ---
-<div class="code"><div class="bar"><span>{lang === 'plaintext' ? 'text' : lang}</span></div><pre class={cls} {...rest}><slot /></pre></div>
+<div class="code"><pre class={cls} {...rest}><slot /></pre></div>

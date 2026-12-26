@@ -1,5 +1,8 @@
 ---
+import { langOf } from '../lib/addresses';
+import { words } from '../lib/words';
 /** A side note. Sits in the margin on a wide screen and opens on tap on a small one. */
-const { label = 'Show side note' } = Astro.props as { label?: string };
+const lang = langOf({ id: Astro.url.pathname.slice(1) });
+const { label = words[lang].sideNote } = Astro.props as { label?: string };
 ---
 <label class="side-ref"><input type="checkbox" aria-label={label} /></label><span class="side"><slot /></span>

@@ -1,0 +1,63 @@
+/* Every color on the site lives here: the Reactor 4 palette.
+   light-dark(light, dark) follows the reader's system by itself, and data-scheme on <html> overrides it.
+   src/lib/colors.mjs reads the values below for the icon, the share pictures and the contrast check.
+   After changing one run `npm run check`: it fails when text gets too faint to read. */
+
+:root { color-scheme: light dark; }
+:root[data-scheme='light'] { color-scheme: light; }
+:root[data-scheme='dark'] { color-scheme: dark; }
+
+:root {
+  --bg: light-dark(#e8eae0, #161b19);                 /* the page */
+  --surface: light-dark(#dadcd2, #282e2b);            /* code, and anything set apart from the page */
+  --text: light-dark(#1b211e, #d6dbd0);               /* text and lines */
+  --muted: light-dark(#505550, #9fa49c);              /* dates and other small words */
+  --accent: light-dark(#a33e12, #f08a4b);             /* links and controls */
+  --second: light-dark(#2f5f66, #8fc4ca);             /* code strings and the second line in a figure */
+  --engineering: light-dark(#d2571e, #d9622a);        /* one color per topic: covers, figures, the reading line */
+  --systems: light-dark(#7fb0a0, #86b8a7);
+  --research: light-dark(#e8be2a, #ebc43a);
+  --ideas: light-dark(#4f7f86, #5b8f96);
+  --concrete: light-dark(#b4b5aa, #858880);           /* the gray of the machines */
+  --shade: light-dark(#16201c, #0a0f0d);              /* what the side faces of a cube are darkened with */
+
+  --side: 70%;  /* how much of its own color a cube's left and right faces keep */
+  --back: 45%;
+  --tint: 7%;   /* how much topic color goes into the light panel behind a cover or a figure */
+  --on-topic: #000000; /* text on top of a topic color */
+
+  --hair: color-mix(in srgb, var(--text) 20%, var(--bg));
+  --grid: color-mix(in srgb, var(--text) 9%, transparent);
+  /* the two shaded sides of a cube */
+  --engineering-2: color-mix(in srgb, var(--engineering) var(--side), var(--shade));
+  --engineering-3: color-mix(in srgb, var(--engineering) var(--back), var(--shade));
+  --systems-2: color-mix(in srgb, var(--systems) var(--side), var(--shade));
+  --systems-3: color-mix(in srgb, var(--systems) var(--back), var(--shade));
+  --research-2: color-mix(in srgb, var(--research) var(--side), var(--shade));
+  --research-3: color-mix(in srgb, var(--research) var(--back), var(--shade));
+  --ideas-2: color-mix(in srgb, var(--ideas) var(--side), var(--shade));
+  --ideas-3: color-mix(in srgb, var(--ideas) var(--back), var(--shade));
+  --concrete-2: color-mix(in srgb, var(--concrete) var(--side), var(--shade));
+  --concrete-3: color-mix(in srgb, var(--concrete) var(--back), var(--shade));
+  --joint: light-dark(color-mix(in srgb, var(--concrete) 28%, var(--shade)), color-mix(in srgb, var(--concrete) 14%, var(--shade)));
+  --astro-code-foreground: var(--text);
+  --astro-code-background: var(--surface);
+  --astro-code-token-comment: var(--muted);
+  --astro-code-token-keyword: var(--accent);
+  --astro-code-token-constant: var(--second);
+  --astro-code-token-string: var(--second);
+  --astro-code-token-string-expression: var(--second);
+  --astro-code-token-function: var(--text);
+  --astro-code-token-parameter: var(--text);
+  --astro-code-token-punctuation: var(--muted);
+  --astro-code-token-link: var(--accent);
+}
+
+[data-topic='engineering'] { --topic: var(--engineering); }
+[data-topic='systems'] { --topic: var(--systems); }
+[data-topic='research'] { --topic: var(--research); }
+[data-topic='ideas'] { --topic: var(--ideas); }
+[data-topic] {
+  --panel: light-dark(color-mix(in oklab, var(--topic) var(--tint), var(--bg)), color-mix(in oklab, var(--topic) 10%, var(--bg)));
+  --mark: light-dark(var(--topic), color-mix(in oklab, var(--topic) 40%, var(--bg)));
+}

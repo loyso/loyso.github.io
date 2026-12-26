@@ -1,0 +1,24 @@
+---
+import Base from './Base.astro';
+import Langs from '../components/Langs.astro';
+import { feedOf, homes, urlOf, type Lang } from '../lib/addresses';
+import { essaysIn } from '../lib/essays';
+import { tie } from '../lib/type.mjs';
+import { isoDate, showDate, words } from '../lib/words';
+import { site, topics } from '../site.config';
+/** The index of one language: only essays that exist in it. */
+const { lang } = Astro.props as { lang: Lang };
+const essays = await essaysIn(lang);
+---
+<Base lang={lang} alternates={homes}>
+  <h1 class="about"><span class="skip">{site.name}: </span>{site.description[lang]}</h1>
+  <p class="meta"><Langs versions={homes} lang={lang} /> · <a class="quiet" href={feedOf(lang)} type="application/rss+xml" aria-label={words[lang].feed}>rss</a></p>
+  <ul class="index">
+    {essays.map((e) => (
+      <li>
+        <a href={urlOf(e)}>{tie(e.data.title)}</a>
+        <p><time datetime={isoDate(e.data.date)}>{showDate(e.data.date, lang)}</time> · {topics[e.data.topic][lang]}</p>
+      </li>
+    ))}
+  </ul>
+</Base>

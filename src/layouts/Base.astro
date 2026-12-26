@@ -4,86 +4,87 @@ import '@fontsource-variable/ibm-plex-sans/wght-italic.css';
 import '@fontsource-variable/sofia-sans-extra-condensed/wght.css';
 import '@fontsource-variable/jetbrains-mono/wght.css';
 import '../styles/global.css';
-import bodyFont from '@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2?url';
-import headFont from '@fontsource-variable/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-latin-wght-normal.woff2?url';
-import { site, comparing } from '../site.config';
+import textLatin from '@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2?url';
+import textCyrillic from '@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-cyrillic-wght-normal.woff2?url';
+import headLatin from '@fontsource-variable/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-latin-wght-normal.woff2?url';
+import headCyrillic from '@fontsource-variable/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2?url';
 import Emblem from '../components/Emblem.astro';
-import Compare from '../components/Compare.astro';
+import { feedOf, homeOf, type Lang, type Version } from '../lib/addresses';
+import { words } from '../lib/words';
+import { site } from '../site.config';
 
-interface Props { title?: string; description?: string; lang?: 'en' | 'ru'; type?: 'website' | 'article'; noindex?: boolean; author?: string }
-const { title, description = site.description, lang = 'en', type = 'website', noindex = false, author } = Astro.props;
-const url = new URL(Astro.url.pathname, Astro.site);
-const here = Astro.url.pathname;
+/** The frame every page shares: the head, the header and the theme switch. */
+interface Props { title?: string; description?: string; lang?: Lang; type?: 'website' | 'article'; noindex?: boolean; author?: string; date?: Date; imageAlt?: string; alternates?: Version[] }
+const { title, lang = 'en', description = site.description[lang], type = 'website', noindex = false, author, date, imageAlt = `${site.name}: ${site.description[lang]}`, alternates = [] } = Astro.props;
+const t = words[lang], home = homeOf(lang), others = alternates.filter((a) => a.lang !== lang);
+const absolute = (path: string) => new URL(path, Astro.site);
+const url = absolute(Astro.url.pathname), image = noindex ? absolute('/og.png') : new URL('og.png', url);
+const fonts = lang === 'ru' ? [textLatin, headLatin, textCyrillic, headCyrillic] : [textLatin, headLatin];
 ---
 <!doctype html>
-<html lang={lang} class="no-js" data-palette={site.palette} data-cover={comparing ? site.cover : undefined}>
+<html lang={lang} class="no-js">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title ? `${title} · ${site.name}` : site.name}</title>
+    <title>{title ? `${title} · ${site.name}` : site.title[lang]}</title>
     <meta name="description" content={description} />
     {author && <meta name="author" content={author} />}
     {author && <meta property="article:author" content={author} />}
     {noindex && <meta name="robots" content="noindex" />}
-    <link rel="canonical" href={url} />
-    <link rel="alternate" type="application/rss+xml" title={site.name} href="/rss.xml" />
+    {!noindex && <link rel="canonical" href={url} />}
+    {others.length > 0 && alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={absolute(a.href)} />)}
+    {others.length > 0 && alternates.filter((a) => a.lang === 'en').map((a) => <link rel="alternate" hreflang="x-default" href={absolute(a.href)} />)}
+    <link rel="alternate" type="application/rss+xml" title={site.title[lang]} href={feedOf(lang)} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preload" as="font" type="font/woff2" href={bodyFont} crossorigin />
-    <link rel="preload" as="font" type="font/woff2" href={headFont} crossorigin />
+    {fonts.map((href) => <link rel="preload" as="font" type="font/woff2" href={href} crossorigin />)}
     <meta property="og:type" content={type} />
-    <meta property="og:title" content={title ?? site.name} />
+    <meta property="og:title" content={title ?? site.title[lang]} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={url} />
+    {!noindex && <meta property="og:url" content={url} />}
     <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content={t.locale} />
+    {others.map((a) => <meta property="og:locale:alternate" content={words[a.lang].locale} />)}
+    <meta property="og:image" content={image} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {date && <meta property="article:published_time" content={date.toISOString()} />}
+    <slot name="head" />
     <script is:inline>
-      // Runs before anything is painted, so a saved choice never flashes the other theme.
-      // With no saved choice the CSS follows the system setting on its own.
+      // Runs before anything is painted, so a saved theme never flashes the other one.
+      // With nothing saved, the CSS follows the reader's system.
       (() => {
         const root = document.documentElement;
         root.classList.remove('no-js');
         try {
-          const s = localStorage.getItem('scheme');
-          if (s === 'light' || s === 'dark') root.dataset.scheme = s;
+          const saved = localStorage.getItem('scheme');
+          if (saved === 'light' || saved === 'dark') root.dataset.scheme = saved;
         } catch {}
       })();
     </script>
   </head>
   <body>
-    <a class="skip" href="#main">Skip to content</a>
-    <div class="sheet">
+    <a class="skip" href="#main">{t.skip}</a>
     <header class="top">
-      <a class="name" href="/"><Emblem />{site.name}</a>
-      <nav aria-label="Main">
-        <a href="/writing/" aria-current={here === '/writing/' ? 'page' : undefined}>Writing</a>
-        <a href="/topics/" aria-current={here === '/topics/' ? 'page' : undefined}>Topics</a>
-      </nav>
-      <select class="scheme" id="scheme" aria-label="Color theme">
-        <option value="auto">Auto</option>
-        <option value="light">Light</option>
-        <option value="dark">Dark</option>
-      </select>
-      <script is:inline>
-        (() => {
-          const root = document.documentElement, box = document.getElementById('scheme');
-          const show = () => { box.value = root.dataset.scheme || 'auto'; };
-          const apply = (v) => { if (v === 'light' || v === 'dark') root.dataset.scheme = v; else delete root.dataset.scheme; show(); };
-          show();
-          box.addEventListener('change', () => {
-            const v = box.value;
-            apply(v);
-            try { v === 'auto' ? localStorage.removeItem('scheme') : localStorage.setItem('scheme', v); } catch {}
-          });
-          addEventListener('storage', (e) => { if (e.key === 'scheme') apply(e.newValue); });
-          addEventListener('pageshow', show);
-        })();
-      </script>
+      <a href={home}><Emblem />{site.name}</a>
+      <button id="scheme" type="button" aria-label={t.scheme}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2h16v16H2z" fill="none" stroke="currentColor" stroke-width="2" /><path d="M10 2h8v16h-8z" fill="currentColor" /></svg></button>
     </header>
     <main id="main"><slot /></main>
-    <footer class="foot">
-      <div><p>{site.description}</p><a href="/rss.xml">RSS</a></div>
-      <div class="hazard" style="padding: 0"></div>
-    </footer>
-    </div>
-    {comparing && <Compare />}
+    <script is:inline>
+      // The switch overrides the system's theme. Choosing the system's own theme again forgets the override.
+      (() => {
+        const root = document.documentElement, systemDark = matchMedia('(prefers-color-scheme: dark)');
+        const set = (scheme) => { if (scheme) root.dataset.scheme = scheme; else delete root.dataset.scheme; };
+        document.getElementById('scheme').addEventListener('click', () => {
+          const system = systemDark.matches ? 'dark' : 'light', next = (root.dataset.scheme ?? system) === 'dark' ? 'light' : 'dark';
+          set(next === system ? '' : next);
+          try { if (next === system) localStorage.removeItem('scheme'); else localStorage.setItem('scheme', next); } catch {}
+        });
+        // Other open tabs follow.
+        addEventListener('storage', (e) => { if (e.key === 'scheme') set(e.newValue); });
+      })();
+    </script>
   </body>
 </html>

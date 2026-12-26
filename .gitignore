@@ -1,6 +1,4 @@
 node_modules/
 dist/
-dist-palettes/
-preview/
 .astro/
 .DS_Store

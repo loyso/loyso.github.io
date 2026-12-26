@@ -6,7 +6,7 @@ const html = (tex, displayMode) => ({
   mdxExpressions: false,
 });
 
-/** $inline$ and $$display$$ math, rendered at build time. Readers download no math script. */
+/** Math between $$ and $$, inside a line or on lines of its own. It is rendered at build time. Readers download no math script. */
 export const mathPlugin = defineMdastPlugin({
   name: 'katex',
   inlineMath: (node) => html(node.value, false),

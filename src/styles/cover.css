@@ -1,0 +1,6 @@
+/* The machine on top of an essay. src/art/machines.ts draws it. */
+
+.cover { position: relative; aspect-ratio: 16 / 9; margin: 32px 0 44px; border: var(--line); --pad: 24px; background: linear-gradient(var(--grid) 1px, transparent 1px) -1px -1px / 24px 24px, linear-gradient(90deg, var(--grid) 1px, transparent 1px) -1px -1px / 24px 24px, var(--panel); }
+.cover svg { display: block; position: absolute; top: var(--pad); left: var(--pad); width: calc(100% - 2 * var(--pad)); height: calc(100% - 2 * var(--pad)); }
+.cubes path { stroke: var(--joint); stroke-width: .7px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+@media (max-width: 600px) { .cover { --pad: 14px; margin: 26px 0 34px; } .cubes path { stroke-width: .4px; } }

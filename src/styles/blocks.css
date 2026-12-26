@@ -1,0 +1,74 @@
+/* Building blocks for an essay: code, tables, math, callouts, figures, side notes, footnotes. */
+
+.callout, .prose figure { border: var(--line); }
+.code { position: relative; background: var(--surface); }
+/* waits in the corner until the pointer or the keyboard comes near; a phone has its own way to copy */
+.copy { position: absolute; top: 0; right: 0; min-height: 40px; padding: 0 14px; border: 0; background: var(--surface); color: var(--muted); font: 500 .875rem var(--mono); cursor: pointer; }
+.copy:hover { color: var(--text); }
+@media (hover: hover) { .code:not(:hover, :focus-within) .copy { opacity: 0; } }
+@media (hover: none) { .copy { display: none; } }
+.prose pre { font: 400 .90625rem/1.65 var(--mono); margin: 0; padding: 18px 16px; overflow-x: auto; tab-size: 2; }
+.prose pre code { font: inherit; }
+/* wide tables move sideways in a box of their own; its solid background lets the browser move it without painting it again */
+.scroll { overflow-x: auto; background: var(--bg); }
+.prose table { border-collapse: collapse; width: 100%; border: var(--line); font: 400 1rem/1.4 var(--sans); font-variant-numeric: tabular-nums; }
+.prose th { text-align: left; font: 600 .875rem/1.35 var(--mono); border-bottom: var(--line); padding: 10px 14px; vertical-align: bottom; background: var(--topic); color: var(--on-topic); }
+.prose td { border-bottom: 1px solid var(--hair); padding: 9px 14px; }
+.prose :is(td, th) + :is(td, th) { border-left: 1px solid var(--hair); }
+.prose .katex { font-size: 1.12em; }
+.prose .katex-display { overflow-x: auto; overflow-y: hidden; padding: 6px 0; margin: 0; }
+
+.callout .t { padding: 14px 16px 0; font-weight: 700; }
+.callout .b { padding: 16px; font-size: .87em; line-height: 1.6; }
+.callout .b > p { margin: 0 0 .8em; }
+.callout .b > p:last-child { margin: 0; }
+
+.prose figure { margin-inline: 0; margin-block: 2em; clear: both; }
+.prose figure .art { background: var(--panel); padding: 20px; }
+.prose figure svg { display: block; width: 100%; height: auto; }
+.prose figcaption { counter-increment: fig; border-top: var(--line); padding: 10px 16px; font-size: .9375rem; line-height: 1.5; }
+.prose figcaption::before { content: 'Fig. ' counter(fig) '  '; font: 700 .875rem var(--mono); }
+:lang(ru) .prose figcaption::before { content: 'Рис. ' counter(fig) '  '; }
+/* ready-made classes for figures drawn as inline SVG */
+.d-text { font: 600 16px var(--mono); fill: var(--text); }
+.d-note { font: 500 14.5px var(--mono); fill: var(--muted); }
+.d-line { fill: none; stroke: var(--text); stroke-width: 3; }
+.d-box { fill: var(--bg); stroke: var(--text); stroke-width: 3; }
+.d-fill { fill: var(--mark); stroke: var(--text); stroke-width: 3; }
+.d-head { fill: var(--text); }
+@media (min-width: 940px) { .prose figure.wide { margin-inline: -100px; } }
+@media (max-width: 600px) {
+  .prose figure .art { padding: 16px 12px; }
+  .prose :is(th, td) { padding-inline: 9px; }
+}
+
+/* a link that looks like the text around it until it is found */
+.door { color: inherit; text-decoration: none; }
+.door:is(:hover, :focus-visible, :active) { color: var(--bg); background: var(--text); box-shadow: 0 0 0 .18em var(--text); outline: 2px solid transparent; /* shows where the system replaces colors */ }
+
+/* side notes: in the margin when there is room, behind a tap on small screens */
+.side-ref { counter-increment: side; cursor: pointer; font: 700 .72em/1 var(--mono); vertical-align: super; color: var(--accent); padding: 7px 5px; margin: -7px -2px; }
+.side-ref::after { content: '[' counter(side, lower-alpha) ']'; }
+.side-ref input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.side-ref:has(:focus-visible) { outline: 3px solid var(--accent); }
+.side { display: none; font: 400 .9375rem/1.5 var(--sans); }
+.side::before { content: '[' counter(side, lower-alpha) '] '; color: var(--accent); font: 700 .8125rem var(--mono); }
+.side-ref:has(:checked) + .side { display: block; border: var(--line); padding: 12px 16px; margin-block: 12px; }
+@media (min-width: 1220px) {
+  .side, .side-ref:has(:checked) + .side { display: block; border: 0; padding: 0; float: right; clear: right; width: 210px; margin: 6px -250px 18px 0; color: var(--muted); }
+  .side-ref { cursor: auto; }
+  .side-ref input { display: none; }
+}
+
+.footnotes { border-top: var(--line); margin-top: 3em; padding-top: 1.2em; font-size: .85em; line-height: 1.55; }
+.footnotes h2 { font-size: 2rem; margin: 0 0 .5em; }
+.footnotes ol { padding-left: 1.4em; margin: 0; }
+.footnotes li::marker { font: 700 .8125rem var(--mono); color: var(--accent); }
+.footnotes p { margin: 0 0 .5em; }
+sup:has(> [data-footnote-ref]) { line-height: 0; }
+[data-footnote-ref] { font: 700 .95em var(--mono); text-decoration: none; padding: 6px 3px; }
+
+@media print {
+  .copy { display: none; }
+  .side { display: block; float: none; width: auto; margin: 0; }
+}

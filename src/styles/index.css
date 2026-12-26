@@ -1,0 +1,8 @@
+/* The index: a list of titles. */
+
+.about { font: 400 1.0625rem/1.6 var(--sans); color: var(--muted); }
+.index { list-style: none; margin: 40px 0 0; padding: 0; }
+.index li { padding: 22px 0 24px; border-top: var(--line); }
+.index > li > a { display: block; font: 800 clamp(min(2rem, 11vw), 7vw, 2.75rem)/1 var(--head); text-wrap: balance; color: var(--text); text-decoration: none; }
+.index > li > a:hover { text-decoration: underline; text-decoration-thickness: .06em; }
+.index p { margin: 10px 0 0; font-size: 1rem; color: var(--muted); }

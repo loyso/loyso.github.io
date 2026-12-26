@@ -1,0 +1,9 @@
+---
+import type { Lang, Version } from '../lib/addresses';
+import { words } from '../lib/words';
+/** "en · ru": the page in both languages. The one being read is not a link. A page in one language shows nothing. */
+const { versions, lang } = Astro.props as { versions: Version[]; lang: Lang };
+---
+{versions.length > 1 && <span class="langs">{versions.map((v, i) => <>{i > 0 && ' · '}{v.lang === lang
+  ? <b>{v.lang}</b>
+  : <a class="quiet" href={v.href} hreflang={v.lang} lang={v.lang} aria-label={words[v.lang].readHere}>{v.lang}</a>}</>)}</span>}

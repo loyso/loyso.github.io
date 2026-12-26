@@ -1,0 +1,47 @@
+/* An essay: its text, the line that shows how far it has been read, and its end. */
+
+/* Spacing is in em, so it follows the text. */
+.prose { font: 400 1.1875rem/1.7 var(--sans); font-kerning: normal; text-rendering: optimizeLegibility; counter-reset: side fig; overflow-wrap: break-word; }
+.prose > * { margin-block: 0 1.2em; }
+.prose :is(b, strong) { font-weight: 600; }
+.prose > :last-child { margin-bottom: 0; }
+.prose h2 { font-size: 2.625rem; margin-block: 1.5em .35em; }
+.prose h3 { font-size: 1.9375rem; margin-block: 1.4em .3em; }
+.prose li { margin-bottom: .7em; }
+.prose li:last-child { margin-bottom: 0; }
+.prose ol { padding-left: 1.6em; }
+.prose .name { white-space: nowrap; }
+.prose :is(p, li) { text-wrap: pretty; }
+/* Russian words are long and a phone line is short: without hyphens the right edge gets very ragged. */
+@media (max-width: 600px) { .prose:lang(ru) :is(p, li) { -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 10 4 4; } }
+.prose ul { list-style: square; padding-left: 1.3em; }
+.prose ul ::marker { color: var(--accent); }
+.prose blockquote { margin-inline: 0; padding: 4px 0 4px 22px; border-left: 10px solid var(--topic); font-size: 1.1em; line-height: 1.5; font-weight: 500; }
+.prose blockquote > :last-child { margin-bottom: 0; }
+.prose blockquote > :first-child { margin-top: 0; }
+.prose :not(pre) > code { font: 500 .86em/1.4 var(--mono); background: var(--surface); padding: .12em .34em; overflow-wrap: anywhere; }
+.prose hr { margin-block: 3em; border: 0; border-top: var(--line); }
+@media (max-width: 600px) {
+  .prose { font-size: 1.125rem; line-height: 1.65; }
+  .prose h2 { font-size: min(2.25rem, 12vw); }
+  .prose h3 { font-size: min(1.75rem, 11vw); }
+}
+
+/* How far the essay has been read. The line only scales, and the scroll position itself drives it, so no script runs and nothing is laid out or painted again. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    article::before { content: ''; position: fixed; inset: 0 0 auto; height: 3px; background: var(--topic); transform: scaleX(0); transform-origin: 0 50%; animation: read linear both; animation-timeline: scroll(root); pointer-events: none; }
+    @keyframes read { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  }
+}
+
+/* the author of a piece by someone else */
+.credit { color: var(--muted); font-size: 1rem; }
+/* the way back, and the link to copy */
+.end { display: flex; justify-content: space-between; margin-top: 64px; font-size: 1rem; color: var(--muted); }
+.end > * { padding: 10px 0; margin: -10px 0; }
+.end a { color: inherit; }
+.share { max-width: 70%; border: 0; background: none; font: inherit; color: inherit; text-align: right; overflow-wrap: anywhere; cursor: pointer; }
+.share:hover, .end a:hover { color: var(--text); }
+.no-js .share { display: none; }
+@media print { article::before, .end { display: none; } }

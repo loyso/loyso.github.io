@@ -1,0 +1,16 @@
+---
+import { render } from 'astro:content';
+import { versionsOf } from '../lib/addresses';
+import { allEssays } from '../lib/essays';
+import EssayPage from '../layouts/Essay.astro';
+import { blocks } from '../components/blocks';
+export async function getStaticPaths() {
+  const all = await allEssays();
+  return all.map((essay) => ({ params: { slug: essay.id }, props: { essay, versions: versionsOf(essay, all) } }));
+}
+const { essay, versions } = Astro.props;
+const { Content } = await render(essay);
+---
+<EssayPage essay={essay} versions={versions}>
+  <Content components={blocks} />
+</EssayPage>
