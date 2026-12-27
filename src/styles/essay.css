@@ -27,11 +27,11 @@
   .prose h3 { font-size: min(1.75rem, 11vw); }
 }
 
-/* How far the essay has been read. The line only scales, and the scroll position itself drives it, so no script runs and nothing is laid out or painted again. */
+/* How far the essay has been read. The line slides in at a fixed 1:1 scale (scaleX from 0 stalls Chromium's raster-scale compositor), so no script runs and nothing is laid out or painted again. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: scroll()) {
-    article::before { content: ''; position: fixed; inset: 0 0 auto; height: 3px; background: var(--topic); transform: scaleX(0); transform-origin: 0 50%; animation: read linear both; animation-timeline: scroll(root); pointer-events: none; }
-    @keyframes read { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    article::before { content: ''; position: fixed; inset: 0 0 auto; z-index: 10; height: 3px; background: var(--topic); transform: translateX(-100%); will-change: transform; animation: read linear both; animation-timeline: scroll(root); pointer-events: none; }
+    @keyframes read { from { transform: translateX(-100%); } to { transform: translateX(0); } }
   }
 }
 

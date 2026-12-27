@@ -129,7 +129,7 @@ Every corner is square. Lines are 2 px in the color of the text, and hairlines a
 
 - One transition: a 0.18 s fade between pages, done by the browser.
 - **Scrolling belongs to the browser.** The document is the only thing that scrolls up and down, and no script listens to scrolling, the wheel or touch. That leaves scrolling to the compositor, off the main thread.
-- The reading line at the top of an essay shows how far it has been read. A CSS scroll timeline drives it, it only scales, and it is absent where the browser can't do it.
+- The reading line at the top of an essay shows how far it has been read. A CSS scroll timeline drives it; it slides sideways rather than scaling (scaling from zero stalls Chromium's compositor), and it is absent where the browser can't do it.
 - Readers who ask for less motion get neither the fade nor the line.
 
 ## Components
