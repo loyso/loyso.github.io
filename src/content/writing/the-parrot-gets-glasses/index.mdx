@@ -1,0 +1,85 @@
+---
+title: The Parrot Gets Glasses
+description: How language models learned to look at what they build in Blender, and why the magic is in the loop around the model.
+date: 2026-12-27T03:44:37Z
+topic: engineering
+draft: false
+---
+
+An animator I know has been running GPT-6.3 Astra on 3D models. One prompt does not give a perfect result, but the pipeline is already built, and it gets better with every round. The story ended like this: “It is so scary, it is insane what is happening, how everything is changing.”
+
+The anxiety is real, and it has a reason. The work that feeds you is changing, and with it the answer to the question “who am I?” Many people in IT say this now.
+
+But it is too early to give up optimism. Let’s take the trick apart before we are afraid of the magician.
+
+The point is one line: **the magic is in the loop around the model.** “It modelled a house from one prompt” sounds like a miracle. Inside there is a routine: build, look, find what is wrong, fix, repeat. OpenAI [says so itself](https://developers.openai.com/blog/architectural-visualization-with-astra): the house “came from one design prompt”, and the model “still iterated on its own work before handing it back”.
+
+One warning. The part about OpenAI’s harness, the code that runs the model in the loop, is my reconstruction from similar open projects. I have no insider information.
+
+A language model is a directed search over text. It returns a plausible continuation, and nobody has checked it. Brilliant or nonsense, the tone is the same. Hence the name [stochastic parrot](https://en.wikipedia.org/wiki/Stochastic_parrot). It is rude. It is also a good specification. They say the sceptics with their “stochastic parrots” have gone quiet lately. I have not. I am the chief sceptic.
+
+In 2023 [BlenderGPT](https://github.com/gd3kr/blendergpt) let you type a wish directly into Blender. The model wrote a Python script, Blender ran it, end of pipeline. The model never saw the result. The parrot painted with its eyes shut and reported that the painting was ready.
+
+## How to steer a parrot
+
+In 2024 a group at Arizona State University published [LLMs Can’t Plan, But Can Help Planning](https://arxiv.org/abs/2402.01817). The title is also the summary. Ask the parrot to review its own plan and you get a second opinion from the same parrot. What it does well is guess.
+
+Good. Then let it guess in a loop. The model proposes. An external checker judges. The complaints go back. Repeat. They called it LLM-Modulo, and the main thing is this: **the guarantee comes from the checker, never from the model.**
+
+In a [follow-up paper](https://arxiv.org/abs/2411.14484) ten rounds of the loop took GPT-4o from 56% to 83% on calendar scheduling. Apart from a format check, there was one critic with one question: does this meeting clash with anyone’s schedule? Twenty-seven points for opening the calendar.
+
+Programmers know this setup: a confident intern, a compiler and tests. You cannot retrain the intern overnight. You can set up CI.
+
+Now, a house. A neural network can output a mesh directly. It is pretty, the dimensions are approximate, and “make that wall ten centimetres thicker” means nothing to it. Or the model writes a Python script, and the script builds the house in Blender. Then you have exact dimensions, edits by one parameter and a diff in git. And you can run the script and look at the result. This is the moment when the parrot got its glasses.
+
+It happened in March 2024, in [SceneCraft](https://arxiv.org/abs/2403.01248) from Google and Caltech. Script, render, a model with vision criticises the render, the script gets fixed. It is the same basic loop as in the Astra demo, two and a half years earlier.
+
+Then academia did its work. In [LL3M](https://arxiv.org/abs/2508.08228) one agent criticises the render, the second makes the fix, the third verifies that the fix was made. The parrot now has a department.
+
+In March 2025 [Blender MCP](https://github.com/ahujasid/blender-mcp) connected Blender to ordinary chat assistants. The viewport screenshot [arrived in June](https://aiwiki.ai/wiki/blender_mcp). So for about three months the parrot was flying the plane, and the windows were planned for the next release. Since then anyone can have this loop at home. An ICML paper is not required.
+
+By late 2026 the results really are frightening. [The Fable of Clawd](https://x.com/rileybrown/status/2121642720045261185) is a two-minute 4K film made in Blender by Claude, from one prompt: 52 shots, about 12,500 lines of Python, a little over 20 dollars. One detail: the machine already had a skill for renting GPUs, and it rented 89 of them. On another computer, without that skill, a similar prompt gave a much weaker result.
+
+[USDCraft v2](https://arxiv.org/abs/2612.03411), from NVIDIA and two universities, goes further than pictures. A model writes objects as programs, and a compiler checks them. The rules come from a separate loop, where an agent squeezes, hangs, folds and pulls sample objects in a physics simulator. When something fails, the fix goes into the harness, and every later object gets it for free. What a real object should do is defined by people, and the agent cannot change that part. Correct. A parrot that can edit the exam will pass the exam.
+
+Now the number to remember. The authors gave the same photographs to GPT-6 Astra twice. Without the harness, 8% of the objects with soft parts stayed stable in simulation. With the harness, 98%. Same model. The difference is everything around it.
+
+## Back to the house
+
+OpenAI’s post is [dated September 4](https://developers.openai.com/blog/architectural-visualization-with-astra), fourteen weeks before [GPT-6.3 Astra came out](https://www.meshy.ai/blog/gpt-6-3-astra-release). The house was built by an older Astra than the one that makes people nervous today.
+
+The first house came from one prompt, without a floor plan. The living pavilion was good, the private wing was “still represented by an exterior volume”. In other words, a box. For the larger house the author asked: “Draw me a floor plan first.” A person approved the plan, and only then did Astra start to build.
+
+Who caught which mistake? The model caught a sink that looked pinched and, in another scene, planets that looked washed out. The human caught an empty garden and flat surfaces. All of these are the same kind of mistake: it looks wrong.
+
+The rest OpenAI admits itself, and not even in small print. Its checks of the geometry, door openings and wall connections, “weren’t a certification” that every detail was correct.
+
+And how do we know that the house in Unreal is the same house as in Blender? There are two storyboards: the same seven subjects from the same camera positions, in the same order. It is a real check, and it is made entirely of eyes. The post describes no measured comparison. The parrot got a second window. It still has no ruler.
+
+This is the limit of glasses. A model with vision is good at “washed out” and “looks like a toy”. It is bad at scale, a two-centimetre gap, a foot that slides across the floor. GPT-6.3 Astra can also [perceive motion and sound directly](https://openai.com/index/introducing-gpt-6-3-astra/), and it still judges by eye. A model that grades a model’s render is self-review. Useful as an early warning. Guarantees nothing. An LLM judge is a hot seat game: the same parrot changes chairs and pretends to be the judge. It works badly.
+
+What works is in another OpenAI post, about [building a browser game](https://developers.openai.com/blog/building-afterlight-with-astra). The author noticed that the light was blinking in a corridor. The model wrote a test: put the camera on either side of the threshold, ten micrometres apart, and compare the frames. Later it caught the same kind of flicker in rooms that did not exist when the test was written. A human eye found the bug once. Since then a number has been finding it.
+
+## Do it yourself
+
+How is it wired inside? Astra worked in Codex, which [runs the script and returns the result to the model](https://openai.com/index/unrolling-the-codex-agent-loop/). What exactly to render and how to check it, the post shows only in part: there are no scripts of the demo and only a few of the prompts. So **from here I guess**, by how similar open projects grew. First a person renders the scene and types “the walls are crooked”. Then a script sends the screenshot instead. Then the model decides for itself when to render and where to put the camera. Then come several views, then storyboards, then a whole recording. Each step removes the human from one place in the loop. The last step is no longer a guess. In the [game post](https://developers.openai.com/blog/building-afterlight-with-astra) the footsteps on a recording of a walk drowned out the machinery in places. Astra listened to it and adjusted the mix.
+
+The model produces directed text: stochastic nonsense of a parrot, pushed in a useful direction. The quality comes from whoever corrects the parrot. The model is the same for everyone. A harness with good checks stays with whoever built it. So for any demo like this I have one question: **how is it done in the harness, and how do I reproduce it without them?** Right now millions of people are stuck at “now draw the rest of the owl”.
+
+The minimal version fits in one paragraph. Blender runs a Python script from the command line and renders a PNG. Any model with vision looks at the PNG and proposes a change to the script. Repeat. Congratulations, you are in 2024.
+
+The difference between a toy and a pipeline is the rest:
+
+1. **Numeric checks.** Dimensions, gaps, intersections, holes in the mesh, triangle budget. These are unit tests for geometry. Exact, cheap, deterministic. Nobody has said these three words about a parrot.
+2. **Renders you can measure.** Orthographic camera, a 5 cm grid, labelled axes. Basically it is an engineering drawing, thanks to Gaspard Monge: front, top and side views of the result. Now the ruler is in the picture.
+3. **Specific questions.** Ask “What’s wrong here?” and you get literature. Ask “In which views can you see the face?” and you find the [second face on the back of the head](https://arxiv.org/abs/2303.15413).
+4. **Human approval while it is cheap.** The second house got a floor plan. The first got a box.
+5. **A ratchet.** A mistake found once by eye becomes an automatic check forever. The corridor test is one tooth. USDCraft’s harness is practically all teeth.
+
+So, is it frightening? Yes. The competition and the bar are going up. But notice: it is still engineering. And no AGI.
+
+A generator that criticises its own pictures is now sold by subscription to everyone, your competitors included. The value moves to the place where things are checked: tests that know the domain, a measured comparison between Blender, Unreal and USD, regressions collected over years. Tech artists and engine programmers have been standing in this place all along.
+
+Animators too. The model will miss a foot that slides across the floor. An animator will see it at once. Somebody has to teach the model to see it.
+
+The parrot can see now. We still choose its glasses.
