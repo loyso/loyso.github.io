@@ -10,6 +10,8 @@ export default defineConfig({
   site: 'https://loyso.github.io',
   trailingSlash: 'always',
   compressHTML: true,
+  // A deploy deletes the old styles, while a browser can keep an old page for ten minutes. So every page carries its own styles.
+  build: { inlineStylesheets: 'always' },
   integrations: [mdx(), sitemap({ i18n: { defaultLocale: 'en', locales: { en: 'en', ru: 'ru' } } })],
   markdown: {
     // Code colors come from src/styles/colors.css, so they follow light and dark.
