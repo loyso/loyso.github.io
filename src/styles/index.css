@@ -6,3 +6,5 @@
 .index > li > a { display: block; font: 800 clamp(min(2rem, 11vw), 7vw, 2.75rem)/1 var(--head); text-wrap: balance; color: var(--text); text-decoration: none; }
 .index > li > a:hover { text-decoration: underline; text-decoration-thickness: .06em; }
 .index p { margin: 10px 0 0; font-size: 1rem; color: var(--muted); }
+/* the feed of this language, apart from the list and the switch */
+.feed { margin-top: 40px; }

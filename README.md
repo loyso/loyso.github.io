@@ -17,7 +17,7 @@ The site has two halves, English and Russian, each with its own index and RSS fe
 
 - The next build puts a new essay into the index, the feed and the sitemap of its language. Nothing has to be registered by hand.
 - With both files, each page gets the en · ru switch to the other. With one, there is no switch.
-- To follow a language, open the small "rss" on its index and add that address to a feed reader. A feed carries titles, descriptions and links, not full texts.
+- To follow a language, take the small "en rss" or "ru rss" at the foot of its index and add that address to a feed reader. A feed carries titles, descriptions and links, not full texts.
 - Drafts appear in none of these.
 
 ## Run

@@ -35,7 +35,7 @@ main { padding: 36px 0 96px; }
 
 .meta { margin: 10px 0 0; font-size: 1rem; color: var(--muted); }
 .meta a { color: inherit; }
-/* en · ru · rss: quiet words with room for a finger around them */
+/* en · ru, en rss: quiet words with room for a finger around them */
 .quiet { display: inline-block; padding: 10px 6px; margin: -10px -6px; text-decoration: none; }
 .quiet:is(:hover, :focus-visible) { color: var(--text); text-decoration: underline; }
 .langs { white-space: nowrap; }

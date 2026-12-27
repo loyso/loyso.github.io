@@ -12,7 +12,7 @@ const essays = await essaysIn(lang);
 ---
 <Base lang={lang} alternates={homes}>
   <h1 class="about"><span class="skip">{site.name}: </span>{site.description[lang]}</h1>
-  <p class="meta"><Langs versions={homes} lang={lang} /> · <a class="quiet" href={feedOf(lang)} type="application/rss+xml" aria-label={words[lang].feed}>rss</a></p>
+  <p class="meta"><Langs versions={homes} lang={lang} /></p>
   <ul class="index">
     {essays.map((e) => (
       <li>
@@ -21,4 +21,5 @@ const essays = await essaysIn(lang);
       </li>
     ))}
   </ul>
+  <p class="meta feed"><a class="quiet" href={feedOf(lang)} type="application/rss+xml" aria-label={words[lang].feed}>{lang} rss</a></p>
 </Base>

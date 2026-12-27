@@ -135,7 +135,8 @@ Every corner is square. Lines are 2 px in the color of the text, and hairlines a
 ## Components
 
 - **Language switch:** "en · ru", in small lowercase letters, at the top of each index and beside the date of an essay that exists in both languages. The language being read is darker and isn't a link. An essay in one language shows no switch.
-- **Feed link:** a lowercase "rss" beside the switch on each index, for that language's feed. The feeds are titled "loyso" and "loyso · ru". Essay pages don't show it.
+- **Feed link:** "en rss" at the foot of the English index, "ru rss" at the foot of the Russian one. The feeds are titled "loyso" and "loyso · ru". Essay pages don't show a feed link.
+- **One line, one job:** "en · ru" is the only switch, and it changes the whole page, feed included. Following the site has a line of its own.
 - **Quiet links:** the switch, the feed link and the end of an essay have no color. They are underlined or darken when found, and the area to tap is about 46 px high.
 - **Theme switch:** a half-filled square in the header. It is hidden without scripts, because it can't work.
 - **Cover:** a machine built from small cubes, seen from above at an angle. There are four: Interlock (locked frames), Monolith (a concrete tower), Gears, and Reactor (a core in a cage). The address is the seed: it picks the machine, its size, its layout and the order of its colors. So an address always gives the same cover, in both languages and on the link picture. It should show a few large shapes that can be named at a glance.
