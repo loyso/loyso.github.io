@@ -61,7 +61,6 @@ components:
   theme-switch: { textColor: "{colors.light.muted}", size: 44px }
   code-block: { backgroundColor: "{colors.light.surface}", textColor: "{colors.light.text}", typography: "{typography.code}", rounded: "{rounded.none}" }
   table-head: { backgroundColor: "{colors.light.engineering}", textColor: "{colors.on-topic}" }
-  reading-line: { backgroundColor: "{colors.light.engineering}", height: 3px }
 ---
 
 # Design
@@ -84,7 +83,7 @@ The palette is Reactor 4: concrete, soot, rust and warning paint.
 - Light and dark have the same names. Components above point to the light value; in the dark theme they take the dark one.
 - The reader's system picks the theme. One small switch overrides it, and choosing the system's own theme again forgets the override. A saved theme never flashes the other one.
 - The page is concrete gray, never white or black. The dark theme is softened at both ends, so that letters don't glow.
-- Each topic has a color: engineering is orange, systems green, research yellow, ideas blue. It leads the cover, the reading line and the heads of tables. It is never the color of text.
+- Each topic has a color: engineering is orange, systems green, research yellow, ideas blue. It leads the cover and the heads of tables. It is never the color of text.
 - `accent` is for links. `second` is for a second line in a figure and for strings in code.
 - All text has a contrast of at least 4.5 to 1 in both themes.
 
@@ -128,9 +127,8 @@ Every corner is square. Lines are 2 px in the color of the text, and hairlines a
 ## Motion
 
 - One transition: a 0.18 s fade between pages, done by the browser.
-- **Scrolling belongs to the browser.** The document is the only thing that scrolls up and down, and no script listens to scrolling, the wheel or touch. That leaves scrolling to the compositor, off the main thread.
-- The reading line at the top of an essay shows how far it has been read. A CSS scroll timeline drives it; it slides sideways rather than scaling (scaling from zero stalls Chromium's compositor), and it is absent where the browser can't do it.
-- Readers who ask for less motion get neither the fade nor the line.
+- **Scrolling belongs to the browser.** The document is the only thing that scrolls up and down, and nothing listens to scrolling, the wheel, touch or a CSS scroll timeline. That leaves scrolling to the compositor, off the main thread.
+- Readers who ask for less motion don't get the fade.
 
 ## Components
 
@@ -152,5 +150,5 @@ Every corner is square. Lines are 2 px in the color of the text, and hairlines a
 - Do write every label in both languages.
 - Do test a change at 320 px, in both themes and in both languages.
 - Don't load anything from other sites: no trackers, no font services, no embeds.
-- Don't add scroll listeners, smooth-scrolling scripts, page flipping or saved reading positions.
-- Don't bring back what was tried and dropped: pastel colors, carpet-like patterns, a book serif, a stream of whole posts, tiles, topic pages, contents lists and counters.
+- Don't add scroll listeners, CSS scroll timelines, smooth-scrolling scripts, page flipping or saved reading positions.
+- Don't bring back what was tried and dropped: pastel colors, carpet-like patterns, a book serif, a stream of whole posts, tiles, topic pages, contents lists, counters and a reading progress line (CSS `animation-timeline: scroll()` froze scrolling in Chrome Desktop).

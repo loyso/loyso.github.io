@@ -14,7 +14,7 @@
   --muted: light-dark(#505550, #9fa49c);              /* dates and other small words */
   --accent: light-dark(#a33e12, #f08a4b);             /* links and controls */
   --second: light-dark(#2f5f66, #8fc4ca);             /* code strings and the second line in a figure */
-  --engineering: light-dark(#d2571e, #d9622a);        /* one color per topic: covers, figures, the reading line */
+  --engineering: light-dark(#d2571e, #d9622a);        /* one color per topic: covers, figures, table heads */
   --systems: light-dark(#7fb0a0, #86b8a7);
   --research: light-dark(#e8be2a, #ebc43a);
   --ideas: light-dark(#4f7f86, #5b8f96);

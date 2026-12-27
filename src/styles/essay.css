@@ -1,4 +1,4 @@
-/* An essay: its text, the line that shows how far it has been read, and its end. */
+/* An essay: its text and its end. */
 
 /* Spacing is in em, so it follows the text. */
 .prose { font: 400 1.1875rem/1.7 var(--sans); font-kerning: normal; text-rendering: optimizeLegibility; counter-reset: side fig; overflow-wrap: break-word; }
@@ -27,14 +27,6 @@
   .prose h3 { font-size: min(1.75rem, 11vw); }
 }
 
-/* How far the essay has been read. The line slides in at a fixed 1:1 scale (scaleX from 0 stalls Chromium's raster-scale compositor), so no script runs and nothing is laid out or painted again. */
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: scroll()) {
-    article::before { content: ''; position: fixed; inset: 0 0 auto; z-index: 10; height: 3px; background: var(--topic); transform: translateX(-100%); will-change: transform; animation: read linear both; animation-timeline: scroll(root); pointer-events: none; }
-    @keyframes read { from { transform: translateX(-100%); } to { transform: translateX(0); } }
-  }
-}
-
 /* the author of a piece by someone else */
 .credit { color: var(--muted); font-size: 1rem; }
 /* the way back, and the link to copy */
@@ -44,4 +36,4 @@
 .share { max-width: 70%; border: 0; background: none; font: inherit; color: inherit; text-align: right; overflow-wrap: anywhere; cursor: pointer; }
 .share:hover, .end a:hover { color: var(--text); }
 .no-js .share { display: none; }
-@media print { article::before, .end { display: none; } }
+@media print { .end { display: none; } }

@@ -25,7 +25,7 @@ The site has two halves, English and Russian, each with its own index and RSS fe
 ```sh
 npm ci                   # Node 22.23 or newer
 npm run dev              # live reload; drafts are visible
-npm run check            # types, text contrast, and the colors in DESIGN.md
+npm run check            # types, text contrast, DESIGN.md colors and scroll rules
 npm run build            # the site as it will be published, in dist/; fails on a dead link inside it
 npm run preview          # serves dist/
 ```
