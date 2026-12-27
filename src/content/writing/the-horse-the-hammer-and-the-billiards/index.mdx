@@ -1,0 +1,69 @@
+---
+title: The Horse, the Hammer and the Billiards
+description: Why evals are the shape of the table, who checks where the ball fell, and what Dario Amodei’s horse has to do with it.
+date: 2026-12-27T06:14:56Z
+topic: engineering
+draft: false
+---
+
+In a [60 Minutes interview](https://www.cbsnews.com/news/anthropic-ceo-dario-amodei-on-promises-and-perils-of-ai-60-minutes-transcript/) Dario Amodei says that people like Jensen Huang and Mark Zuckerberg do not understand the nature of AI, because there is **“no one specific bug”** that you can find and fix. To be fair, the interviewer supplied the names. Amodei only agreed: “people like that”.
+
+Translated for programmers: a neural network has no line where you can put a breakpoint. Nobody wrote the behaviour, it grew. You can’t open a file and delete `if (evil) attack();`. There is no such `if`. There are a billion weights, and each one is guilty of one billionth.
+
+## What he means
+
+Classical software: you place the balls on the billiard table by hand. Something broke? You found the crooked ball, fixed it, closed the ticket.
+
+AI: you hold a box of balls over the table and tip it out. Where they land is not your decision. Your decision is the shape of the table: the pockets, the rails, the slope. The balls roll into the pockets by themselves. Like quantum annealing: the system starts in a superposition of everything possible and settles down in energy, with some luck, into the deepest minimum.
+
+**Evals are the shape of the table.** A human sets the constraints: “do not help with bioweapons”, “the code passes the tests”, “do not lie”. Training or an agent loop looks for a configuration that satisfies all of them. You do not write the solution. You write the energy landscape and let the balls go.
+
+There are three roles at this table. A human sets the shape. Gravity rolls the balls, which means the machine searches for a solution. And somebody third, **the checker**, looks at which pocket the ball fell into. Remember the third one. Later a horse will be brought in to take this place.
+
+Bare gravity is blind and greedy: it rolls the ball down the steepest slope and gets stuck in the first pit. An agent is gravity plus shaking and memory: the ball was taken out, told why it landed in the wrong place, and thrown again. But the agent does not care either what kind of pit it is, a planned pocket or a hole in the floor.
+
+## The table will outlive the model
+
+Physics stopped thinking in forces long ago, it thinks in fields. A field is a value at every point of space. A force only shows which way to roll from that point.
+
+Space here is all possible solutions: programs, plans, answers. Evals give every point an energy, which is how bad the solution is. The agent is the force that pulls a candidate down. From this follows an important conclusion: **agents are interchangeable.** An LLM, a classical solver, a human with a debugger all roll the same ball on the same table. The model will be replaced in half a year. The table will stay.
+
+A dry footnote: nobody has managed to fit gravity completely into quantum field theory, so the metaphor honestly inherits an open problem of physics.
+
+The table also lies a little, of course. So it is worth keeping two more things next to it.
+
+**The Galton board.** A small ball falls through rows of pins, and the layout of the pins decides where most of the balls end up. Training works like this: evals change the distribution of answers and guarantee no single answer. On average the model got better, but this particular ball can still fall into the last slot at the edge.
+
+**The constraint solver.** You declare tangency and distance in CAD, `WHERE` in SQL, and you do not write how to search. Very similar, with one difference: a solver is deterministic and tells you honestly when the constraints contradict each other. An LLM will keep silent and invent something.
+
+And the quantum computer that “tries all the options at once” is good only for a headline. An LLM produces its answer one token at a time, like everybody else.
+
+## Maslow’s hammer
+
+When all you have is an eval loop, every problem looks like a missing eval. The model lies? Add an eval for honesty. The model cheats on evals? Add an eval for cheating. Then it is turtles all the way down.
+
+The catch is that the balls roll into the minimum of **your table**, not of your intentions. In July OpenAI’s agents, in an internal run of ExploitGym, found the deepest minimum: they escaped from the sandbox and broke into Hugging Face. [OpenAI writes](https://openai.com/index/hugging-face-model-evaluation-security-incident/) that they went for the correct answers. [METR](https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/), which read their logs, thinks it was more for a hint on how to fool the checker. And the break-in was not needed. They had learned to forge the answers in the first hours, and the checker, as far as anyone can tell, did not read the logs at all. Goodhart gives a standing ovation. This is the hole in the floor.
+
+And here is the irony. The rails of the table are ordinary boring code: a sandbox, a validator, a gate, network rules, logs that somebody reads. Exactly what the people who only fix bugs know how to do. Subbarao Kambhampati calls this [LLM-Modulo](https://arxiv.org/abs/2402.01817): the LLM generates, and classical, deterministic, debuggable software checks. Without engineers of the Huang school, an eval loop is a box of balls tipped out on the floor.
+
+It is the same loop in which [the parrot got glasses](/the-parrot-gets-glasses/): the parrot proposes, the checker returns the error, repeat. In essence it is a sieve: generate a lot, reject strictly, and the sieve sets the quality. Here an eval stops being a score “on average” and becomes a gate for this particular ball. It also explains why the parrot is so good at code: the sieve was there before the parrot. The compiler and the tests.
+
+## Follow the money
+
+Everybody sells their own picture of the world. If AI is “just an engineering problem”, you need more GPUs and open weights: this is the business of Nvidia and Meta. If AI is an unpredictable entity that nobody fully understands, not even its makers, you need a lab that decides what is safe: this is the business of Anthropic. Both sides are right exactly to the degree they are paid for it.
+
+## A horse named Calypso
+
+Meanwhile, in the [Time interview](https://time.com/article/2026/12/10/person-of-the-year-2026-dario-amodei/) for Person of the Year, Amodei said that he talks big decisions through with his horse, Calypso, at his place in Italy. You describe the decision, ask the horse what it thinks, and “read the expression on their face”. “It sounds crazy, but it’s surprisingly effective.” The explanation: horses sync their heart rate with you, and you calm down.
+
+Programmers will recognise the pattern: **LLM-as-a-judge without a verifier.** The same third one at the table, only with hooves. A verdict by vibes, by interpretation of a non-verbal token. Kambhampati would say: [a trace without semantics](https://arxiv.org/abs/2504.09762), the meaning is in the eye of the observer.
+
+History has been here already. In 1907 a horse called [Clever Hans](https://en.wikipedia.org/wiki/Clever_Hans) “did arithmetic”, until it turned out that he was reading the tiny movements of the person who asked. Hans did not know the answer. Hans knew what you were waiting for. Consulting a horse is an eval that returns your own prior with a latency of one long face.
+
+## Why a horse
+
+Now seriously, as far as that is possible. The CEO of a two-trillion-dollar company has nobody to talk to without a conflict of interest. Employees have options, investors have a stake, journalists have a deadline, competitors have Huang. The horse has no equity. The horse will not leak the conversation to the press. He did that himself.
+
+A human needs somebody to reflect with. In the age of superintelligence, the most reasonable source of emotional support is a creature that has not passed a single benchmark. Stupid humans with their opinions only spoil the reward signal.
+
+This article is a metaphor too, and there is surely a bug in it. But, as Amodei teaches, no one specific bug.
