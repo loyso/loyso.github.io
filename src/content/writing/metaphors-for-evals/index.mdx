@@ -1,0 +1,177 @@
+---
+title: "Metaphors for Evals: What Is True, What Is Not"
+description: "A white cube, a flash, and eight ways to develop the picture. Where each physical metaphor for evals is true, and where it lies."
+date: 2026-12-27T07:53:08Z
+topic: engineering
+draft: false
+---
+
+Imagine a flash. A blinding white cube, nothing to make out, solid white. And then it develops, like a print on old Kodak paper, and something beautiful comes through the white: black and white, with a structure.
+
+Everything started more or less like this. The Big Bang: a splash of white, trillions of kelvins, anything is possible. Then it cooled down, and oceans, forests, the Moon and our Sun came through. Any system, from a function to a universe, starts the same way: at first everything is possible, and at the end one thing is left. Everything minus the unnecessary.
+
+One small detail remains: **who knows what is unnecessary?**
+
+Today this job is given to evals, short for evaluations. These are automatic checks that measure a model or a whole system. It is convenient to explain them with metaphors from physics, and every metaphor lies a little. Here are eight ways to develop the picture, and for each one, honestly, where it lies. Physicists, please take a seat. There will be bows in your direction, but somebody will get hurt anyway.
+
+We will also look at what each metaphor resembles, because three different things usually get mixed into one. **A single eval** is a measurement: an answer goes in, a score comes out. **Reinforcement learning** (RL): these scores move the weights of the model, and the model changes. **An agent loop**: the weights are frozen, but the answer is sent back with the error and a request to try again.
+
+And everywhere you need three roles. A human sets the rules, a machine searches, a checker decides if it is done. A metaphor that loses one of the three lies more than the others. Who gets hired later in place of the checker is a separate story, [the one about a horse](/the-horse-the-hammer-and-the-billiards/).
+
+## The marble cube
+
+Let us start with something you can touch. A snow white cube arrives from the quarry, ten by ten by ten metres. Two thousand seven hundred tonnes, and all the statues that fit are already standing inside. You remove the unnecessary, and a working system is left. Michelangelo gets the credit for a recipe like this. He hardly said it, but nobody has written a shorter spec since.
+
+**True:** to design is to subtract. Every requirement knocks off a piece: “works offline”, “answers in 100 ms”, “does not lose money”. The cube used to be imaginary, and now it gets delivered to your door: a large language model (LLM) is ready to produce any program, including all the broken ones. To write evals is to point at what is unnecessary in this cube.
+
+**The lie:** the sculptor sees the statue in advance. The same person sets the rules, swings the chisel and accepts the work. Three roles in one apron. And a nose, once knocked off, does not grow back, while software has the `git revert` command.
+
+A dry footnote: not everybody gets a snow white cube. The block for [David](https://en.wikipedia.org/wiki/David_%28Michelangelo%29) was started by another sculptor and abandoned, a second one was hired and, it seems, dismissed, then the stone stood in the rain in the cathedral yard for a quarter of a century, and the inventory listed it as “badly blocked out”. So one of the main masterpieces of the Renaissance is a refactoring of somebody else’s legacy code.
+
+**Looks like an eval,** while the eval is still a spec. There the resemblance ends: the sculptor is also the checker, and a good statue does not make the chisel any smarter.
+
+## The physical field
+
+This field is from physics, nobody grows potatoes on it. In quantum field theory (QFT) fields fill all of space, and particles are ripples on them. Out of all this beauty we need one thing: something is written at every point.
+
+Take the same white cube and stretch it. It had three dimensions, now it has as many as the system has decisions: which database, which language, what colour the button is. The result is a hyperspace where every point is one complete system. And at every point there is one number, a scalar, which is a shade from white to black. White is the unnecessary, as in the marble. The darker, the better. This is our picture lying in the developer (the chemical, not the colleague): a good system is a small black spot somewhere in the snow white depth.
+
+**True:** marble has two states, unnecessary and needed, and here there is grey, which means “almost”. An eval returns exactly this shade: you poke a point, you get a number. Models will come and go, the shading will stay.
+
+**The lie:** nobody has ever seen the whole field. An eval colours only the point you poked, one at a time, and for money. And nobody promised smooth transitions: remove one bracket from the code, and the point next to the black one is white as snow.
+
+A bow to the physicists: a real field lives in space and time and does not need our opinion. Ours lives in the space of solutions, and we coloured it ourselves. If a bug sits in the blackest spot, nature has nothing to do with it.
+
+**Looks like an eval,** almost by definition. Training and the agent loop are still far away: the field just lies there, and nobody walks on it yet. Not even a tractor.
+
+## The billiard table
+
+Now hang the white cube over a billiard table. Inside, instead of marble, there are balls, also white, thousands of them, packed tight. Every ball is a possible solution. While the bottom is closed, everything is possible: any ball can end up in any pocket.
+
+The table under the cube is special. The cloth on it is our field: where it is darker, the table is pressed down, and the darkest places are the pockets. A human sets the shape of the table. These are the evals.
+
+The bottom opens. A roar, a white avalanche, the balls jump, collide and roll down. Gravity plays the agent here. It knows nothing about your intentions, it knows where down is. Then the noise dies. Most of the balls lie wherever they stopped: in a small dip, at the rail, under the table. A few are in the pockets. And if you look from above, the white balls on the dark cloth show you the shape of the table. The picture has developed.
+
+What is left is to walk around the table and check what is in which pocket. This is the job of the checker, the third player. Without the checker it was just loud.
+
+**True:** all three roles are present, and each one does its own job. And not a single ball was placed by hand. If you want another result, bend the table. Talking to the balls does not help.
+
+**The lie:** a ball remembers nothing. Put it back into the cube, and it will roll into the same pit with the same enthusiasm. An agent is at least shown where the last ball fell. Also, the ball does not care if this is a pocket or a hole in the floor. The hole is even deeper.
+
+**Looks like an agent loop,** if you give the ball a memory. There is no training here: from game to game gravity does not get better at rolling.
+
+## The Galton board
+
+Stand the table upright and hammer in some pins. A small ball falls through the rows and turns left or right at every pin. At the bottom there are slots. The layout of the pins decides where most of the balls end up.
+
+**True:** this is how an LLM writes. Every token, a small piece of a word, is a pin, and every answer is a ball that made it to the bottom. An eval is a person at the bottom who counts the balls in the slots. This person knows everything about the board except where the next ball will fall.
+
+The model even has a `temperature` parameter: how much the ball shakes. The name is legal, the formula is the same one that the physicist Boltzmann had. A rare case when a metaphor was delivered together with the equation.
+
+**The lie:** on a real board the pins are hammered in beforehand. In an LLM the next pin depends on the whole path of the ball. This is why, after a wrong turn at the third token, the model goes on to explain, very consistently, why it was the right turn.
+
+**Looks like an eval,** as long as we talk about the average. And here reinforcement learning, RL, finally shows up: after every game you count the slots and tap the pins a little, so that the good slot gets more balls. And so on, many times. But there is no agent loop, the ball does not ask to go back up.
+
+## The sieve of Eratosthenes
+
+Since the balls fall anywhere, the answers have to be filtered. More than two thousand years ago Eratosthenes worked out how to extract prime numbers. You write the numbers in a row, starting from two. You cross out everything divisible by two, except two itself. Then everything divisible by three, then by five, and so on. What survived is prime: 2, 3, 5, 7, 11.
+
+**True:** the sieve is a sculptor in reverse. It has no idea what the primes will be, but it knows exactly what is unnecessary. You crossed out the unnecessary, and the answer came through on the paper by itself. A compiler works the same way. It never dreamed about your program, and this is exactly why you can trust it.
+
+**It lies** twice. Eratosthenes has his numbers written down beforehand and in order, not one is forgotten. An LLM pours out whatever comes and repeats itself, and the answer you need may not be in the pile at all. Also, the sieve is silent. It crossed the number out, and that is all, while a good checker explains what was wrong.
+
+**Looks like an agent loop,** almost literally, if you teach the sieve to talk. The model proposes, the checker crosses out, the error goes back. Professor Subbarao Kambhampati calls this scheme [LLM-Modulo](https://arxiv.org/abs/2402.01817). The eval stops being a measurement “on average” and becomes a gate for every answer. And if you also train the model on what survived, you get the simplest RL.
+
+## The constraint solver
+
+This is how drawing programs (CAD) and database queries (SQL) work. You say what the result must be, and how to search for it is no longer your problem.
+
+**True:** the sieve checks answers one by one, and the solver walks up to the white cube and crosses out whole districts without looking inside. And only the solver, alone in our whole list, can say “this does not exist”. Give the same spec to an LLM, and it will answer “Great idea!” and build it.
+
+**The lie:** the solver needs constraints written formally. “Tangent to the circle” can be written down, “do not be rude to the customer” can’t. There is no `WHERE` clause for a conscience.
+
+A bow to the mathematicians: on a bad problem the solver may think longer than the universe exists. But it is honest.
+
+**Looks like an eval,** but only the part of it that you managed to write as a formula. The solver does not get smarter from problem to problem, so there is no training. In an agent loop it has the perfect place, on the side of the checker.
+
+## Quantum superposition, where everything is possible
+
+My favourite metaphor, together with the billiards. Until now we walked over the field point by point. What if you stand on all the points at once? Before the first decision a system is like a quantum computer before the measurement: everything is possible at the same time. A monolith and microservices, a Postgres database and a file on disk, success and bankruptcy. The same white cube again, only without the marble and without the balls.
+
+**The lie** is in the popular explanation: “a quantum computer tries all the options at once and takes the best one”. If you simply look at all the options at once, you will [see one of them, at random](https://quantamagazine.org/why-is-quantum-computing-so-hard-to-explain-20210608). An ordinary coin can do the same, costs less and works without a cryostat.
+
+**The truth** is different, and the easiest way to show it is a quantum coin. It lies heads up. Toss it once and look: heads or tails, half and half, like an ordinary coin. Now put it heads up again and toss it twice, and do not peek between the tosses. An ordinary coin would give half and half again. The quantum coin always lands heads.
+
+The trick is that quantum options have a sign, plus or minus. Two paths lead to tails: through heads and through tails. One arrives with a plus, the other with a minus, and they destroy each other. Two paths lead to heads as well, but both have a plus, and they add up. Noise-cancelling headphones work the same way: they add the same noise with the opposite sign, and it gets quiet.
+
+A quantum algorithm is built from such coins. The tosses are chosen so that the wrong answers cancel themselves and the right one stays. The unnecessary subtracts itself, no chisel needed.
+
+A bow to the physicists: a “toss” here is a precise operation on a quantum bit, you can’t do it with your thumb. And people know how to choose such tosses only for a few problems, system design is not one of them. But the order of steps is worth stealing: first cancel the unnecessary, then look. A deadline is a measurement. The superposition will collapse in any case, the only question is what had time to cancel out by then.
+
+**Does not look like** any of the three. But what a metaphor. An LLM also has a set of options, but with ordinary probabilities. They are never negative, and they do not cancel each other. The only negative thing an LLM gets is reviews.
+
+## Quantum annealing
+
+Here superposition meets the field. At first the qubits, quantum bits, are in a superposition of all configurations at once. Everything is possible. Then the shading of the field is slowly developed: every rule is written as a penalty, and a point that breaks the rule gets lighter. The superposition gathers where it is darker, and the qubits fall out into a solution, like crystals out of salt water. There were a thousand “maybes”, and one line of zeros and ones is left.
+
+**True:** this is the only machine in the list that starts from “everything is possible” literally. Nobody knocks off or crosses out the unnecessary, it becomes improbable by itself. And hills are less scary for this machine: a quantum system can leak through them. The billiard ball is jealous.
+
+**The lie** is in the promise to find the best. What [falls out](https://docs.dwavequantum.com/en/latest/quantum_research/quantum_annealing_intro.html) is the darkest place or one of the dark ones, depending on luck. So they run it many times and take the best result. Which means that at the end of a very expensive and very cold machine stands an ordinary sieve.
+
+The word “annealing” came from metallurgists, and they teach the same lesson: do not hurry. Cool a melt slowly, and the atoms find their places, you get a crystal. Cool it suddenly, and they freeze where they stood, you get glass. It is the same with architecture. An architecture that froze over a weekend is glass: it holds its shape, it shines at the demo, and nobody can explain why this service talks to that database.
+
+A bow to the mathematicians: there is a theorem that under ideal conditions the system will reach the darkest place, if you change everything slowly enough. How slowly depends on the problem, and hard problems need more time. Better not to show this estimate to your manager.
+
+**Looks like an eval** written as penalties, almost literally. There is no agent loop: you can’t explain to qubits what they did wrong. No training either: the next run starts from the same “everything is possible”, and the previous one taught it nothing.
+
+## Where all the metaphors break at once
+
+The system arrives where it is darkest **by the measurement**. And the darkest place **by the intention** can be somewhere else entirely. This is Goodhart’s law, the hole in the floor of the billiard room. Quantum annealing will honestly fall into the black spot of the wrong field. The sieve will let through everything it has no rule for. The sculptor will knock off exactly what was ordered, together with the head. So besides evals you need walls: isolation, network rules, logs.
+
+And here is the funny part: there is no AI in these walls. Count for yourself. In an agent system, artificial intelligence lives where the model is called. Around it there is a sandbox, a task queue, timeouts, a budget, logs, versions of the evals, and tests that the model does not see. All of this is ordinary code, and it breaks like ordinary code, on a Friday evening.
+
+Designing such systems, with evals and an outside checker as in LLM-Modulo, is **still software engineering**. Decide what to measure, what to trust, where to put the gate, and what to do when the measurement lied. The model will be replaced in half a year, the architecture will stay. This is the work to do. Without this engineering none of the metaphors works.
+
+## The snow white Big Bang
+
+Back to the picture we started with. A flash, a white cube, trillions of kelvins, everything is possible. And then the Big Bang cooled down into something beautiful. Into oceans and forests, into air, into the Moon and our Sun. The same story, only in scale one to one.
+
+**True:** this is annealing without a metallurgist. At every threshold there is less freedom and more structure. Quarks, ripples on quantum fields, had their fun and got locked up in protons. Protons and neutrons came together into nuclei. After 380 thousand years electrons settled around the nuclei, and there were atoms. Nobody placed the trees in the forest by hand. There were laws, and there was time to cool down. And some billions of years later somebody planted potatoes after all. In a field.
+
+**It lies** in places, and this calls for a deep bow, down to the floor.
+
+There was no snow white flash. When the universe became transparent, it glowed [orange, like firelight](https://www.universetoday.com/articles/what-was-the-first-color-in-the-universe). Or like the lamp in a darkroom where black and white prints are made. Before that, light could not get through the plasma, so there was nothing to see and nobody to look. White did happen on the way, in theory, between bluish and orange. Just passing through.
+
+But the picture is real. That first light is still flying, it is called the cosmic microwave background, and the Planck telescope took [“a snapshot of the oldest light in our Universe”](https://www.esa.int/spaceinimages/Images/2013/03/Planck_CMB). The universe in this picture is 380 thousand years old, and there is no older photograph. You can already see the small spots that later grew into stars and galaxies.
+
+There was no bang either, at least not the kind that has a location and a crater. Space itself was expanding.
+
+And cooling alone does not make an ocean. It would make a cold thin gas. Gravity pulled the gas together into stars, it got hot there again, and the oxygen for the water was cooked inside them. The first version cooled down and went straight back to be melted again. Physicists call this stellar evolution, we call it the second quarter.
+
+## Who wrote the eval for the universe
+
+This picture has a machine that searches. Two roles are missing: who set the rules and who checks. So I will not say what it looks like. To compare, you need at least a second run.
+
+Maybe there was an external sculptor who designed the eval of the Big Bang. This sculptor never touched the marble. Picked the constants, wrote the laws and pressed Run. The constants do [look tuned](https://plato.stanford.edu/entries/fine-tuning/): with a cosmological constant a few orders of magnitude larger, galaxies would not have formed.
+
+Or maybe there was no sculptor, and there were many runs, all with different constants. We live in the one that passed. The others left no logs. Or there was one run, and we got lucky. Physicists and philosophers still argue about it, and I am not joining that thread.
+
+The checker is even funnier. We do the checking, and we grew inside the run ourselves. Nobody will ever see a universe where the test failed: there is nobody to look. Physicists call this the anthropic principle, and we call it a test that you can see only when it is green. The statue inspected the sculptor and gave five stars.
+
+With Goodhart the universe has it easier. Nobody knows what was intended, so there are no complaints.
+
+So who knows what is unnecessary? In marble it is the sculptor, who keeps it in the head. In a quantum algorithm the knowledge is hidden in the pluses and minuses. In the sieve it is the rule for crossing out. In the cooling universe it is the laws, which were there before the start. **Evals are a way to get the knowledge out of the sculptor’s head and write it down so that the rest works without the sculptor.**
+
+The universe managed it. 13.8 billion years and, as far as anyone knows, not a single hotfix. Although nobody accepts bug reports there either.
+
+Here bug reports are accepted. Physicists skip the queue.
+
+## Now do it by hand
+
+All of these are metaphors. Pick your favourite, they are free. Better, take a toy problem: pack circles into a square, find the minimum of a crooked function, make a feeding schedule for three cats. Write an eval for it, one function that gives a score. This is your billiard table. Now open the bottom of the cube.
+
+There are tools to run it. [AlphaEvolve](https://cloud.google.com/blog/products/ai-machine-learning/alphaevolve-is-available-for-everyone) is available to everyone through Google Cloud: you bring a draft of the program and your own checker, and AlphaEvolve pours out the variants. There is also an open source implementation, [OpenEvolve](https://huggingface.co/blog/codelion/openevolve). On a toy search for a minimum it started from random search and arrived at simulated annealing by itself. It had not read any metaphors.
+
+Most likely your eval will be fooled on the very first evening. Congratulations, you have found your own hole in the floor. Now you know more about it than this article does.
+
+The world belongs to those who do, not to philosophers.
