@@ -142,6 +142,7 @@ Every corner is square. Lines are 2 px in the color of the text, and hairlines a
 - **Cover:** a machine built from small cubes, seen from above at an angle. There are four: Interlock (locked frames), Monolith (a concrete tower), Gears, and Reactor (a core in a cage). The address is the seed: it picks the machine, its size, its layout and the order of its colors. So an address always gives the same cover, in both languages and on the link picture. It should show a few large shapes that can be named at a glance.
 - **Index row:** title, date and topic between 2 px lines. No covers, because the list reads calmer without them.
 - **Building blocks of an essay:** callouts, figures, tables, code, formulas, side notes and footnotes. Side notes sit in the margin on a wide screen and open on a tap elsewhere.
+- **Picture:** fills the column, with no frame, in its own colors in both themes. It keeps its place while it loads, and its text description says what it shows. It lies in the essay's folder, at least 680 px wide where possible, and the build makes it light.
 - **Focus:** a 3 px outline on everything the keyboard reaches. A link hidden in the text turns dark instead. "Skip to content" comes first.
 - **Paper:** prints in light colors, without the controls.
 

@@ -1,0 +1,125 @@
+---
+title: "Draw the Rest of the Owl"
+description: "Between two circles and a finished owl, all the steps are missing. I propose a loop that puts them back, and count what it costs to draw without one."
+date: 2026-12-27T10:45:57Z
+topic: engineering
+draft: false
+---
+
+There is an old picture, “How to draw an owl”. Step one: draw two circles. Step two: draw the rest of the owl. In step two the owl is already finished, with feathers, claws and a judging look.
+
+In December the model GPT-6.3 Astra came out, and my YouTube and X feeds showed me owls in chorus. A game in ten hours! A skyscraper falls like a real one! One prompt! The chorus sang so well together that I consider it a marketing campaign. I have no proof. I have ears.
+
+Then ordinary people opened the model at home, and they got circles. I saw a video where a Chinese dragon was put together as if Blender had worked blind. The model came out for everybody. The owl did not.
+
+So I have one question for every demo like this: **how is it made?** Show me your process, your loop, the place in it where a human stands. The usual answer is one more owl.
+
+Why the magic sits in the loop around the model, I already told in the essay [about the parrot](/the-parrot-gets-glasses/). Now, how to build such a loop. First we open up two owls made by other people. Then I propose how to draw your own.
+
+## Two words with fifteen years inside
+
+Owl number one is [a game in the spirit of Dark Souls](https://youtu.be/EgxSL5SyuW8), which Astra built in the Godot engine. First 45 minutes of work, then almost ten hours more on top. Five regions, five bosses, voices, three endings. That is the model’s own report, but the author plays the game on camera, and it really works.
+
+What was in the prompt? They never show all of it, and the most important one is cut at the top and at the bottom. But one thing did flash on the screen: “AAA Souls-like”.
+
+Souls and like. Two words, and the whole design document is in them. Stamina, dodge rolls, bonfires, a boss with a second phase, architecture that is sad about death. All of it was invented, tested on living people and approved long ago by Hidetaka Miyazaki, the author of Dark Souls. For fifteen years since then players have taken his decisions apart, and their analysis is on the internet, which means it is in the model. It is like asking “draw me the Mona Lisa”: the composition was approved before you came.
+
+Next is my guess, the video does not say it. I think the main agent, the orchestrator, collected reference images from the web, split the familiar genre into tasks and gave them to subagents. On the screen you can see only a web search and three subagents. It would be more useful if the author showed this part openly.
+
+And here is what the video does show. Near the end of the tenth hour the model was fixing a healing flask: the player falls down, and the flask stays hanging in the air. A human stopped the model with a message: wrap up, give me a preview. It was not going to stop by itself, because nobody had told it what “done” looks like. That flask could have become its life’s work.
+
+## The guy with ten computers
+
+Owl number two is more honest, because the author showed a piece of his loop. Matt Shumer got early access to Astra, ran it for six days and wrote [a detailed review](https://somethingbig.ai/gpt-6-3-review). Among other things he was making a game where buildings collapse.
+
+At first the buildings fell like cardboard. So he told the model to compare the fall with a video of a real demolition and to repeat until they match. The model found the footage and went through it frame by frame. This is already engineering: the loop got a real sample and a condition for when to stop.
+
+In the same review Shumer writes that the model gets stuck on small details that do not matter, and drifts away from the goal, so he has to keep reminding it what he wanted. Hello, flask.
+
+Now the inventory. Ten computers, agents running on all of them, plus a bunch of cloud sessions. Plus, I think, everything a person collects over the years: scripts, tools, libraries, the habit of not trusting the first result. The prompt is the last centimetre of this construction. And the prompt is exactly what everybody copied, because it was the only free part.
+
+And finally, fuel.
+
+![A frame from Toy Story: a worried Woody, and next to him Buzz Lightyear with a hand on his shoulder, pointing into the distance. The caption says: ABUNDANT TOKENS, UNLIMITED TOKENS EVERYWHERE.](./abundant-tokens.png)
+
+The bill, please. Three hundred billion tokens in three days, for all his projects together. By [OpenAI’s prices](https://developers.openai.com/api/docs/models/gpt-6.3-astra), a million input tokens for Astra costs 40 cents if they are already in the cache, and 8 dollars if they are not. That gives **from 120 thousand to 2.4 million dollars**. This is a rough estimate for input only, and the model’s answers cost five times more per token. How much was in the cache and who paid, Shumer does not say.
+
+There is a smarter way: show the bill, but not all of it. The author of [The Fable of Clawd](https://x.com/rileybrown/status/2121642720045261185), a two-minute film with 52 shots, writes that the total was a little over 20 dollars. That is the rent for graphics cards on RunPod, to render the film. It also came out as a nice advert for renting graphics cards. About tokens the post says nothing. My guess: several subscriptions at 200 dollars each, or a grant. So when somebody shows you an owl for twenty dollars, ask what exactly the twenty dollars paid for.
+
+## The naive loop
+
+Let’s say you have no million, but you have a subscription. What does a normal programmer do? Builds a loop: one agent writes, the second criticises, the third fixes, and so on in a circle until morning.
+
+In the morning the hero of your game walks through walls. The critic noticed, the fixer made the walls solid. Now the doors do not open. The doors were fixed, and the hero is stuck in the floor. Everybody is busy, everybody has reported, tokens are burning. You are still vibe coding, only in three shifts.
+
+This is trying **to get the sugar back out of hot tea**. The bad decision dissolved in the system on the first lap, and no spoon will catch it now.
+
+You can also build such a loop seriously, with directors, workers and judges. Then the morning starts differently. As a friend of mine said: “Why has the checking director been silent for 15 hours?” He wanted the opposite, that agents come to him with problems by themselves. Everybody who has worked in a big company just shivered.
+
+My friend did many things right. His scripts count the typical defects by themselves, and the list of checks is growing. And another loop of his brought the work to the end, with finished features and almost no problems. True, the code inside was repaired several times, and it was covered with comments that lied to the next agents. So a naive loop sometimes arrives. You just do not know in advance when, and where.
+
+The naive loop has two troubles. It fixes defects one by one. One wall with a hole is a bug. Ten thousand walls with holes is a mistake in how the task was set. And **nothing in it is frozen**: any fix has the right to break everything that was already good.
+
+But the game in the spirit of Dark Souls worked, and nobody froze anything there either! This is the strongest objection, and the answer is in the word Souls-like. Miyazaki had approved the draft, the goal was known in advance. A naive loop can converge to something everybody has already seen. It will draw you some owl. The author of that game, for example, discovers a whole ocean in it, right on camera. And **your** owl the model has never seen.
+
+## The circles were the right step
+
+Back to the old picture. People laugh at step two, but step one is correct. Two circles are the whole owl, only very rough. You can already see where the head is, which way it looks and whether it fits on the page. People at home got circles and decided it was a failure. It was the first level. Nobody told them what comes next.
+
+What comes next is a proposal. I study the general case myself: automatic checks for models (evals) and the LLM-Modulo scheme, where the model proposes and an external checker decides. This recipe I propose to try where it is easiest, in non-interactive art. The result is a finished video with a story, and the viewer does not press any buttons. If you love making video and animation, you are lucky: video forgives a lot. You approved the sketch, now go and add the beauty. There will be no nice chart with results here, it is only a proposal.
+
+Let the task be this: a one-minute cartoon where an owl flies in through the window, lands on a table and knocks over a cup.
+
+**1. Build a loop that finishes.** The most stupid one you can. A script builds the scene, Blender renders it, a check says yes or no, the end. The owl is a ball for now. One command starts it from zero, and the same script gives the same result. This is the core, your sandbox. Until it reaches the words “the end”, it is too early to call the agents.
+
+**2. Put everything together from grey boxes.** In games and film this is called a blockout. The room is a box, the table is a box, the cup is a cylinder, the owl is those two circles. But the whole minute is in place: where the camera is, when the owl flies in, at which second the cup falls.
+
+**3. Approve it yourself.** This is where a human stands, the human in the loop. You watch the grey minute and decide: is it funny or not? If the cup falls too early, feathers will not help. The model will not decide this for you, for the model every option is “a great idea!”.
+
+**4. Freeze it.** The story, the length of the shots, the camera, the layout. From this minute they are constants, like the number pi, and agents can only read them. The freeze is guarded by an ordinary check: the cup falls at second 41, otherwise the test is red.
+
+**5. Add one level of detail.** One! The circles become a silhouette, the silhouette learns to flap its wings, then come materials and light, and feathers are last. Every level goes through the same round: made, checked, approved, frozen. This is the outer loop. Inside it, on every level, runs a small one, with the model and the checks.
+
+**6. Do not repair, regenerate.** A level did not converge after a few attempts? Throw it away and start again from the last frozen one. No need to dig in the puddle, you have a dry floor under it. And if the same defect comes back, change the task or the check. Fix the loop, and the owl will get better too.
+
+It can be worse: at the feathers you find out that the mistake was in the boxes. Then unfreeze honestly, out loud, by hand, and everything built on top goes to the bin. It hurts, but once, and you know what for. In a naive loop this can happen any night, and nobody will report it.
+
+## An owl splits into tasks
+
+The cartoon is easy, its minute is always the same. In a game the owl is interactive, and the code is harder. The player will close the window, walk through the wrong door and try to put the owl in the cup. One approved minute is not enough here. I will tell you right away what is going to break: exactly everything. But you have to dare, or the competitors will trample you. Astra 6.3 already has a working harness around the model, and we have to catch up with it.
+
+I propose to catch up like this: the game is split into a tree of subtasks, and the orchestrator, the main agent, does the splitting. A scene is already a tree anyway: a table in the room, a cup on the table, the owl has a body, the body has wings. In computer graphics this is called a scene graph. And in the leaves there are simpler jobs: make a 3D model, voice one line, check one door.
+
+Every leaf has a frozen place and size, and in the cartoon also its own second. You can give the cup to a separate agent: here is a cylinder, bring back a cup that fits inside. It does not need to know about the owl. The check does not let the agent go until the part is accepted.
+
+The finished cup goes into the cache. The owl changed, but nobody rebuilds the cup. Programmers have recognised a build system, the same `make` that is half a century old. Yes, I propose to build cartoons with `make`. No, I am not ashamed.
+
+Without the freeze it will not work. If the table changes its height every night, the cup hangs in the air every morning. Next to the flask.
+
+Now some scepticism, I cannot do without it. AlphaEvolve, a system where a model proposes programs and an automatic evaluator scores them, cracks very specific problems: the ones where a score can be computed at all. LLM-Modulo takes on more, but it needs a lot of applied engineering and special cases. Look at USDCraft v2 [from the parrot essay](/the-parrot-gets-glasses/): it squeezes and pulls 3D objects in a physics simulator, and the approaches are ad hoc, made for exactly these objects.
+
+A physics simulator or a solver as the checker is a big niche, but a niche. Not every IT problem fits into it. So it is worth starting where the check is cheap. Did the cup fall at second 41? A script will tell you at once.
+
+## What a mistake costs
+
+Now about money, the reason for all of this. You pay for every attempt and for every check, but the price of an attempt depends on the level.
+
+In grey boxes a mistake costs pennies: the scene renders in seconds, the check compares two numbers. At the feathers the same mistake costs the whole run, because the feathers, the light and a night of work for the graphics card go to the bin together with it. The order of the levels is where you save money: **make your mistakes where they are cheap.**
+
+The accounting follows from this. Every level has its own budget, and for boxes you do not count attempts. A cheap check stands before an expensive one: first the ruler, then a model that looks with its eyes, then a human, who is the most expensive. When the budget of a level is over, the loop stops and calls you. Without such a limit persistent mode, where Astra works until somebody stops it, becomes a taxi with the meter running and a driver who never asked for the address.
+
+There is an old triangle: quality, money, time. The game in the spirit of Dark Souls shows all of it. The first prompt worked for half a minute, the second for 45 minutes, the third for almost ten hours. People came to look at the third game, and its quality is what you have to pay for. That is why we begin with boxes and drafts, and start the expensive run when it is already clear which owl we are drawing. It is still engineering.
+
+And I do not believe that a magical Astra will see your problem and your checks by itself. To set the task, to choose the levels, to decide what to freeze and when: this is architecture. For the first time in my life I am not afraid to use this word in the right sense and in the right place. And it is a full-time job: such loops are designed and improved all the time, much like a researcher improves experiments.
+
+## Building blocks inside the slop
+
+You can look at both of these owls and say: AI slop, garbage generated by the ton. Partly it is. Gamers will still play one percent of the games, and one more game about a gloomy knight will not change that.
+
+But inside the slop there are building blocks of real new production. The comparison with a demolition video. The automatic playthrough to the ending. The agent that makes one part and hands it to a check. The game will be forgotten by spring, but the comparison with a sample you can take out and install at home.
+
+Whoever builds a loop from these blocks first will squeeze everything out of the triangle “quality, money, time”. And whoever does not will die. Sorry, I could not find a kinder way to say it.
+
+You can start today, on one computer out of ten. Choose a minute of anything, as long as it is cheap to check. Put it together from grey boxes, get the script to run to the end, watch it and answer honestly whether it is good. If not, congratulations: you found the mistake while it cost pennies. If yes, freeze it and add one level.
+
+Draw two circles. Approve them. Now there is somebody to draw the rest of the owl.

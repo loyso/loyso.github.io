@@ -23,6 +23,9 @@
 .callout .b > p { margin: 0 0 .8em; }
 .callout .b > p:last-child { margin: 0; }
 
+/* a picture fills the column in its own colors; the build writes its size into the page, so the text doesn't jump when it loads */
+.prose img { display: block; width: 100%; height: auto; }
+.prose p:has(> img:only-child) { margin-block: 2em; }
 .prose figure { margin-inline: 0; margin-block: 2em; clear: both; }
 .prose figure .art { background: var(--panel); padding: 20px; }
 .prose figure svg { display: block; width: 100%; height: auto; }

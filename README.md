@@ -58,6 +58,7 @@ draft: true           # optional: leaves the essay out of the built site
 - This repository is public, so anyone can read a draft here.
 - Blocks that need no import: `<Side>`, `<Callout title="…">`, `<Figure caption="…" wide>`, footnotes `[^name]`, formulas between `$$` and `$$`, tables and fenced code.
 - A formula stands inside a line, or on lines of its own to be centered. A single `$` is just a dollar.
+- A picture is `![what it shows](./file.png)`, with the file in the essay's folder. The build shrinks it and writes its size into the page.
 - An interactive figure is a component in the essay's own folder, imported at the top of its file.
 
 ## Where things are
