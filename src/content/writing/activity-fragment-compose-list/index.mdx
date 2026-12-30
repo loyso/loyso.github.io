@@ -1,0 +1,73 @@
+---
+title: "Activity, Fragment, Compose, List"
+description: "How Android walked for seventeen years to a list of two elements, and why nobody drew a map on the way."
+date: 2026-12-30T05:28:28Z
+topic: engineering
+draft: false
+---
+
+The first three words are proper names, known to everyone who has touched Android. The fourth one is in the standard library of any language. Between the first and the fourth there are seventeen years, three generations of engineers and roughly all the “how to do it right” articles written in that time.
+
+This is a story about how a platform walked to a list of two elements. And about why nobody drew a map on the way.
+
+## 2008. A letter to yourself
+
+An app is made of screens, and a screen is an `Activity`. To open the second screen, you do not call a function. You prepare a parcel: put the data into a `Bundle`, stick an `Intent` label on it and send it to the operating system. The system looks at the label, finds the addressee, which is your own app, and delivers.
+
+Interprocess mail, to go between two screens of one process. Types get lost on the way, objects are serialized, and if the parcel is over a megabyte, you get an exception. In return, the system knows about every transition and can kill any screen at any moment, because memory ran out. You are obliged to know how to restore yourself from the parcel. In practice nobody knew how, and the developer settings had a checkbox, “Don’t keep activities”, which was used approximately never.
+
+## 2011. A screen inside a screen
+
+Tablets appeared. Two screens fit on them side by side: a list on the left, details on the right. The unit called “screen” became too large, so it was split: now `Fragment`s live inside an `Activity`, each with its own lifecycle.
+
+That makes three units: process, window, fragment. Their lifecycles are different and do not agree with each other. A fragment can outlive the window, the window can outlive the process, and which state to keep where is a question the industry was answering for ten years. The answers contradicted each other, and each was correct for its year.
+
+## 2017. Reactivity for data
+
+Google admits the problem officially: Architecture Components come out. There is now a `ViewModel`, an object that survives when the window is recreated, and the first reactivity: the interface subscribes to data instead of asking for it. Half of the pain is gone. Navigation will get its own library a year later: an XML graph of transitions and a controller object that keeps the stack of screens inside itself, while you pull it with commands.
+
+## 2021. Reactivity for the interface
+
+Compose. The interface became a function of state: the state changed, the screen was redrawn. No more “find the button and change its text”. The whole app is now described declaratively.
+
+The whole app except one thing. Where the user is was still controlled by commands. `navigate()`, `popBackStack()`. A hidden stack inside the controller, two sources of truth, and an eternal desync between what is drawn and what the controller thinks.
+
+## 2025. List
+
+The last imperative island surrendered. Navigation 3: the stack of screens is a `List<Route>`. An ordinary list. The top element is the current screen. The Back button is `removeLast()`. A link from outside is `clear()` and `addAll()`. Do you want to know where the user is? Print the list to the log.
+
+Seventeen years, and the last step is the simplest of all.
+
+Here is the first turn. A list of two elements needs no research and no new ideas. In 2011 it was obvious to anyone who had written a game engine or an interpreter. On the iPhone the stack of screens is an ordinary array, since 2008. But Android is special. Why did a list take seventeen years?
+
+## Simplicity is not invented. It is paid for
+
+Every layer was a correct answer to the pain of the previous one. `Fragment` solved tablets. `ViewModel` solved the recreated window. The navigation controller solved fragment transactions, which people wrote by hand before it. None of them was a mistake on the day it appeared.
+
+And I can’t say that nobody noticed. In January 2014 Square [wrote](https://developer.squareup.com/blog/simpler-android-apps-with-flow-and-mortar/) that the back stack of fragments is opaque, and published its own library. The industry read it, agreed, and went on fixing fragments. The room is on fire, the dog drinks his coffee. This is fine.
+
+But every layer became an obligation. Under it are millions of apps that must not break. You can’t repair the controller by opening its stack to the outside: its whole value was that the stack is hidden, and all the apps lean on that. What remains is to write a second library and ask everyone to migrate, which means to rewrite every screen.
+
+No engineer makes a decision like this. It gets made when the total pain of the old thing outweighs the price of moving, for everyone at once. That takes years, and they are years of politics, compatibility and negotiations between teams, where each team answers for its own piece and does not answer for the whole.
+
+Nobody had a flash of insight before Nav3. The pain finally became more expensive than the migration. The list was always available. What was not available was the right to show it.
+
+From this follows a thing that is easy to miss: **transparent architecture is an expensive product, not a cheap one.** Its price is giving up what you have accumulated. It is rarely paid, because what is accumulated always belongs to somebody.
+
+## The second turn, and it is about us
+
+While the platform was walking to a list for seventeen years, nobody wrote down how the whole of it works.
+
+Every component is described beautifully: Compose has its documentation, navigation has its own, the database has its own. Not one seam between them is described. What happens when a transition animation runs into the edge of the window. Why a data subscription survives a screen rotation for exactly five seconds.
+
+To describe a seam is to publish a confession that your component somewhere does not fit the neighbor’s. Such confessions go to the bug tracker, where nobody reads them, and not to the guide, where everybody would. Every team is rational. The result is a system without a description.
+
+Veterans do not help, and there is no malice in it. The one who was there in 2011 knows why `Fragment` appeared, because they remember the tablets. For them it is biography, not a fact, and they do not distinguish what they learned from what is obvious. Hence the eternal “well, you know, there used to be fragments”. The newcomer sees an archaeological dig where nobody labeled the layers, and redrawing the map after each layer is nobody’s job.
+
+A position from which the whole picture is visible does not exist in any org chart. The one who could describe it works in one of the teams and does not see the seams from there: on their side everything is logical.
+
+**The missing map is not a gap. It is an equilibrium.** A stable one, because every participant behaves reasonably. And if it seems to you that you are putting together a whole picture from scraps, and that nobody ever described it, your education is fine. You see the world exactly as it is.
+
+The list cost seventeen years. A description of why would have cost nobody anything. That is why it does not exist.
+
+I will go and write [Pure App Navigation](https://github.com/loyso/pure-app-navigation) on GitHub.
