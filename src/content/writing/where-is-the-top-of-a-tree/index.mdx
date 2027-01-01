@@ -1,0 +1,150 @@
+---
+title: "Where Is the Top of a Tree"
+description: "Computer scientists draw the tree upside down. That is the most harmless part of this story about Compose, Google, circles, Ruby and a shibboleth."
+date: 2027-01-01T02:10:00Z
+topic: engineering
+lang: en
+---
+
+A textbook on discrete mathematics has a picture: a decision tree. We choose a subset of \{a, b, c\}. At the top is the question "a ∈ S?", then Y or N, then the same about b, then about c. At the bottom are eight leaves, from \{a, b, c\} to the empty set ∅.
+
+![Photo of a textbook page: a decision tree for a subset of \{a, b, c\} with the root at the top, and a remark below it about computer scientists who never saw a real tree](./decision-tree.jpg)
+
+Under the picture the author warns: yes, the tree grows upside down. Send your questions to the computer scientists. They say those people never went out of the room and never saw a real tree.
+
+Funny. I laughed and turned the page. Eight leaves, three questions, one root. What can go wrong here?
+
+The upside down tree turned out to be the most harmless thing in this story.
+
+## Lifting the state
+
+I write in Jetpack Compose. It has state hoisting: when two composable functions need the same state, you lift it to their common parent.
+
+Take the tree from the textbook. The leaves \{a, b\} and \{a\} want to share state. Go up from both and look for the place where the paths meet. It is the left node "b ∈ S". About a they both answered Y, and on the question about b they split.
+
+This is the lowest common ancestor (LCA). The first question they answered differently. The state lives there.
+
+The rest is like in a commercial. State flows down, events fly up. Beautiful, clear, people nod at interviews.
+
+The main thing is not to overdo it. You lift until you cover all consumers. Anything above that is not hoisting, it is emigration.
+
+Everything was clear right up to the official Google guide.
+
+## Google versus Google
+
+Open the [guide to Android app architecture](https://developer.android.com/topic/architecture). The picture of layers: UI at the top, domain in the middle, data at the bottom. The one above depends on the one below. OK.
+
+Go to the [next chapter](https://developer.android.com/topic/architecture/ui-layer). The picture of unidirectional data flow: data at the top, ViewModel under it, UI at the very bottom. State flows down, they say. The one above owns. Also OK.
+
+The basement moved to the attic. Nobody told the tenants.
+
+Now a simple question. UI holds a reference to ViewModel and calls `vm.onAction()`. So UI depends on ViewModel, and by the first picture UI is above ViewModel. ViewModel owns the state, and by the second picture ViewModel is above UI.
+
+One company. One guide. Two chapters next to each other.
+
+The textbook had one root at least. Here ViewModel is Schrödinger's cat: it is above UI and below UI at the same time, until you open the code review. In the review it collapses to wherever the most senior person in the room says.
+
+## Up means "to the root"
+
+Always. The word does not break. The number of trees does.
+
+There are four trees, and each has its own root:
+
+- **Composition:** the root is `setContent`. Up is to the ancestors.
+- **Layers:** the root is the `:app` module, it depends on everyone. Up is to the UI.
+- **Ownership:** the root is the source of truth. Up is to the owner.
+- **Types:** the root is `Any`. Up is to the supertypes.
+
+Google made no mistake. It just put the tree of layers and the tree of ownership into neighbouring chapters. The word "up" is the same, and it leads in different directions.
+
+The textbook has the same thing. The root there is the first question, and the higher the node, the fewer answers are known. The higher you climb, the less you know about what happens below. Like in management.
+
+So it is useless to argue about what is on top. Argue about where the root is.
+
+One thing is left: [Clean Architecture](https://www.informit.com/articles/article.aspx?p=2832399) by Robert Martin, Uncle Bob to insiders. There is no top there. There are circles.
+
+## The circles of Clean Architecture
+
+Instead of top and bottom it has inside and outside. Dependencies point inwards. The center is the farthest from `:app`, so "inwards" is "down". Fine, we can live with that.
+
+But circles provoke. A mathematician sees nested circles and thinks: Euler. The inner circle is a subset. As in the textbook: \{a\} is inside \{a, b\}, and \{a, b\} is inside \{a, b, c\}.
+
+A type is a set too, a set of values. Every `Cat` is an `Animal`, so there are fewer cats than animals. The `Cat` circle lies inside the `Animal` circle. Hence Barbara Liskov's principle: a cat must work everywhere an animal works.
+
+Now look at Clean Architecture. Closer to the center live the business rules and the interfaces they declare. Outside are the implementations. An interface is a supertype, an implementation is a subtype. The supertype is inside, the subtype is outside.
+
+According to Euler, every implementation is wider than its interface. Every cat is bigger than all animals.
+
+The mathematician sees a mistake in the diagram. The architect sees a course for $499.
+
+In fact it is a dependency graph, with no cycles and with arrows pointing inwards. It is drawn as circles because circles sell better than graphs.
+
+And Ruby writes all of this with one character.
+
+## Ruby puts a sign
+
+Inheritance there looks like this:
+
+```ruby
+class Cat < Animal
+```
+
+The "less than" sign. Ruby says it directly: a cat is less than an animal. And Java writes `extends`. A cat *extends* an animal, so it is bigger.
+
+Who is right? Both. A cat has more methods: it also purrs. And there are fewer cats than animals. The wider the interface, the narrower the set. Java counts methods, Ruby counts cats.
+
+And this is a working operator:
+
+```ruby
+Cat < Animal      # => true
+Animal < Cat      # => false
+Integer < String  # => nil
+```
+
+The last line gives `nil`. Not comparable. An honest partial order: not everything is above or below, some things are just to the side.
+
+Sets have the same sign:
+
+```ruby
+Set[:a] < Set[:a, :b]  # => true
+```
+
+The subset from the textbook and the subclass are written with one character, because it is one idea.
+
+Ruby is the only one who answers the question "who is in charge here" with an honest `nil`.
+
+## The arrows turn around
+
+If `Cat < Animal`, is a list of cats less than a list of animals? In Kotlin, yes: `List<out E>`. Where a `List<Animal>` is expected, you can give a `List<Cat>`. The arrow points the same way. This is covariance.
+
+Now comparison: `Comparator<in T>`. Where a `Comparator<Cat>` is expected, you can give a `Comparator<Animal>`. Whoever can compare any animals can handle cats. The arrow turned around. This is contravariance.
+
+The rule is short: you can return something narrower, you can accept something wider. This is Liskov again. An heir must accept no less and promise no less. In life it does not work like that. In types it must.
+
+Modules have the same turn, Dependency Inversion: the interface is declared by the one who uses it. The call goes outwards, the dependency points inwards. That is why all arrows in the circles point to the center.
+
+And at the very bottom of the type lattice lies `Nothing`. A subtype of everything: of `Cat`, of `String`, of anything. It is ∅ from the textbook, the empty set, a subset of any set. In the picture it is the rightmost leaf. Sort the leaves by nesting, and it is the lowest one.
+
+`Nothing` can do everything, because it does not exist.
+
+All clear. Time for an interview.
+
+## Shibboleth
+
+They ask you about state hoisting. You answer: "I move the state to the lowest common ancestor, closer to the source of truth."
+
+And you see the interviewer's face. The correct answer was "I lift it up".
+
+This is called a [shibboleth](https://en.wikipedia.org/wiki/Shibboleth). The Book of Judges, chapter 12. The Gileadites caught the Ephraimites at the crossing of the Jordan and asked them to say "shibboleth". The Ephraimites said "sibboleth". The next number in the text is 42,000, and it is not the number of applicants for the position.
+
+Today nobody is killed for "sibboleth". They just don't call back.
+
+But there is good news too. Whoever sees that "up" floats is the first to notice when a code review mixes up two trees. The others just argue louder.
+
+## Under the ground
+
+Back to the textbook. The author laughs: computer scientists never saw a tree, since they draw the root at the top.
+
+But a real tree has a second half, under the ground. The root system branches too, and it grows down. One point at the top, then forks, thinner and thinner to the edges. Exactly like the decision tree in the book.
+
+The computer scientists did go outside. They were digging.
