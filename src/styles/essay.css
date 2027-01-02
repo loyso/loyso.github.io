@@ -7,6 +7,7 @@
 .prose > :last-child { margin-bottom: 0; }
 .prose h2 { font-size: 2.625rem; margin-block: 1.5em .35em; }
 .prose h3 { font-size: 1.9375rem; margin-block: 1.4em .3em; }
+.prose h4 { font: 700 1.1em/1.35 var(--sans); margin-block: 1.6em .5em; }
 .prose li { margin-bottom: .7em; }
 .prose li:last-child { margin-bottom: 0; }
 .prose ol { padding-left: 1.6em; }

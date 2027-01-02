@@ -4,7 +4,7 @@ Essays on engineering, systems, research and ideas, at [loyso.github.io](https:/
 
 ## Stack
 
-[Astro](https://astro.build) and MDX make plain HTML and CSS at build time. No framework runs in the page. Its few lines of script switch the theme and copy links and code. Formulas, covers and link pictures are made during the build. GitHub Pages serves the result.
+[Astro](https://astro.build) and MDX make plain HTML and CSS at build time. No framework runs in the page. Its few lines of script switch the theme and copy links and code. Formulas, diagrams, covers and link pictures are made during the build. GitHub Pages serves the result.
 
 ## How it works
 
@@ -56,9 +56,13 @@ draft: true           # optional: leaves the essay out of the built site
 - Days are counted in UTC, so a time with a zone, like `T03:00:00+05:00`, can show the day before.
 - A future date doesn't wait: the essay is published at once and stays on top until that day.
 - This repository is public, so anyone can read a draft here.
-- Blocks that need no import: `<Side>`, `<Callout title="…">`, `<Figure caption="…" wide>`, footnotes `[^name]`, formulas between `$$` and `$$`, tables and fenced code.
+- Blocks that need no import: `<Side>`, `<Callout title="…">`, `<Figure caption="…">`, footnotes `[^name]`, formulas between `$$` and `$$`, tables and fenced code. A figure can be `wide`, `big` (the whole window) or `plain` (no panel).
 - A formula stands inside a line, or on lines of its own to be centered. A single `$` is just a dollar.
 - A picture is `![what it shows](./file.png)`, with the file in the essay's folder. The build shrinks it and writes its size into the page.
+- A drawing that has words or follows the theme is an SVG file imported at the top: `import Map from './map.svg'`, then `<Map />` inside a `<Figure>`. It uses the site's colors, like `var(--text)`, and says what it shows in `aria-label`.
+- A diagram is a fenced block of [Mermaid](https://mermaid.js.org), usually inside a `<Figure>`. Its second line is `accDescr: what it shows`. Boxes and arrows take a color by name: `A["Model"]:::violet`, and for an arrow `A no@--> B` with `class no red`. The colors are blue, violet, orange, green, red and teal.
+- Lines of a chart are green, violet and orange, in this order. Name them under it: `<p class="legend"><span class="green">solver</span></p>`.
+- A part to open is `<details>` with a `<summary>`. Leave an empty line before its text.
 - An interactive figure is a component in the essay's own folder, imported at the top of its file.
 
 ## Where things are
@@ -78,6 +82,7 @@ draft: true           # optional: leaves the essay out of the built site
 | Russian line breaks, names kept whole | `src/lib/type.mjs` |
 | Addresses of headings, labels of footnotes | `src/lib/headings.mjs` |
 | Formulas | `src/lib/math.mjs` |
+| Diagrams | `src/lib/mermaid.mjs`. `plex-widths.json` beside it holds the widths of the letters, made by `npx mermaid font-table` |
 | Covers | `src/art/machines.ts` |
 | Link pictures | `src/lib/share.ts` |
 

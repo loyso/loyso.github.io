@@ -4,6 +4,7 @@ import sitemap from '@astrojs/sitemap';
 import { satteri } from '@astrojs/markdown-satteri';
 import { headingPlugin } from './src/lib/headings.mjs';
 import { mathPlugin } from './src/lib/math.mjs';
+import { mermaidPlugin } from './src/lib/mermaid.mjs';
 import { typePlugin } from './src/lib/type.mjs';
 
 export default defineConfig({
@@ -19,7 +20,7 @@ export default defineConfig({
     processor: satteri({
       // $$ only: with single dollars, "$5 today and $10 tomorrow" would become a formula.
       features: { math: { singleDollarTextMath: false } },
-      mdastPlugins: [mathPlugin, typePlugin],
+      mdastPlugins: [mathPlugin, mermaidPlugin, typePlugin],
       hastPlugins: [headingPlugin],
     }),
   },

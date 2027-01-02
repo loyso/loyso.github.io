@@ -85,6 +85,7 @@ The palette is Reactor 4: concrete, soot, rust and warning paint.
 - The page is concrete gray, never white or black. The dark theme is softened at both ends, so that letters don't glow.
 - Each topic has a color: engineering is orange, systems green, research yellow, ideas blue. It leads the cover and the heads of tables. It is never the color of text.
 - `accent` is for links. `second` is for a second line in a figure and for strings in code.
+- Diagrams are the one place for pastels: six pairs of a fill and a line, the same in both themes, with dark words on the fill.
 - All text has a contrast of at least 4.5 to 1 in both themes.
 
 ## Typography
@@ -99,7 +100,7 @@ The palette is Reactor 4: concrete, soot, rust and warning paint.
 ## Layout
 
 - One centered column of 680 px, about 72 characters a line. A phone keeps a 20 px margin on each side, and nothing sticks out sideways at 320 px.
-- Only a figure marked `wide` and side notes leave the column, on wide screens. Wide tables, code and formulas move sideways in a box of their own.
+- Only a figure marked `wide` and side notes leave the column, on wide screens. A figure marked `big` takes the whole window. Below 1200 px it moves sideways in its panel, and a line above it shows it whole. Wide tables, code and formulas move sideways in a box of their own.
 
 **Addresses.** English has no prefix. Russian starts with `/ru/`. Everything after it is the same.
 
@@ -139,7 +140,7 @@ Every corner is square. Lines are 2 px in the color of the text, and hairlines a
 - **Theme switch:** a half-filled square in the header. It is hidden without scripts, because it can't work.
 - **Cover:** a machine built from small cubes, seen from above at an angle. There are four: Interlock (locked frames), Monolith (a concrete tower), Gears, and Reactor (a core in a cage). The address is the seed: it picks the machine, its size, its layout and the order of its colors. So an address always gives the same cover, in both languages and on the link picture. It should show a few large shapes that can be named at a glance.
 - **Index row:** title, date and topic between 2 px lines. No covers, because the list reads calmer without them.
-- **Building blocks of an essay:** callouts, figures, tables, code, formulas, side notes and footnotes. Side notes sit in the margin on a wide screen and open on a tap elsewhere.
+- **Building blocks of an essay:** callouts, figures, diagrams, tables, code, formulas, side notes, footnotes and a part that opens on a tap. Side notes sit in the margin on a wide screen and open on a tap elsewhere. Boxes in a diagram have soft corners, so they read as things and not as parts of the page.
 - **Picture:** fills the column, with no frame, in its own colors in both themes. It keeps its place while it loads, and its text description says what it shows. It lies in the essay's folder, at least 680 px wide where possible, and the build makes it light.
 - **Focus:** a 3 px outline on everything the keyboard reaches. A link hidden in the text turns dark instead. "Skip to content" comes first.
 - **Paper:** prints in light colors, without the controls.

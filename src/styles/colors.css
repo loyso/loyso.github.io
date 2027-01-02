@@ -26,6 +26,15 @@
   --tint: 7%;   /* how much topic color goes into the light panel behind a cover or a figure */
   --on-topic: #000000; /* text on top of a topic color */
 
+  /* pastel boxes and their lines in diagrams, the same in both schemes, with dark words on them */
+  --blue: #dce6fb;   --blue-line: #8ea6dc;
+  --violet: #e7dcfa; --violet-line: #a98fd9;
+  --orange: #ffe3c2; --orange-line: #dd9c55;
+  --green: #d2efda;  --green-line: #74b588;
+  --red: #fbd9dc;    --red-line: #dd8d96;
+  --teal: #d3eef0;   --teal-line: #72b3b9;
+  --on-pastel: #2a2f3a;
+
   --hair: color-mix(in srgb, var(--text) 20%, var(--bg));
   --grid: color-mix(in srgb, var(--text) 9%, transparent);
   /* the two shaded sides of a cube */

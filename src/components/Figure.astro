@@ -1,5 +1,8 @@
 ---
-/** Wraps a drawing or an interactive figure. `wide` lets it run into the margin. `plain` drops the tinted panel. */
-const { caption, wide = false, plain = false } = Astro.props as { caption?: string; wide?: boolean; plain?: boolean };
+import { langOf } from '../lib/addresses';
+import { words } from '../lib/words';
+/** Wraps a drawing or an interactive figure. `wide` lets it run into the margin, `big` gives it the whole window. `plain` drops the tinted panel. */
+const { caption, wide = false, big = false, plain = false } = Astro.props as { caption?: string; wide?: boolean; big?: boolean; plain?: boolean };
+const t = words[langOf({ id: Astro.url.pathname.slice(1) })];
 ---
-<figure class:list={{ wide }}><div class:list={{ art: !plain }}><slot /></div>{caption && <figcaption>{caption}</figcaption>}</figure>
+<figure class:list={{ wide, big }}>{big && <label class="whole"><input type="checkbox" /><span>{t.whole}</span><span>{t.large}</span></label>}<div class:list={{ art: !plain }}><slot /></div>{caption && <figcaption>{caption}</figcaption>}</figure>
