@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="max-width:360px" viewBox="0 0 340 168" role="img" aria-label="Слева: красный кубик на синем, рядом жёлтый и зелёный. Справа: жёлтый на красном, зелёный на синем" font-family="var(--sans)">
+<g stroke-width="1.6"><g id="l"><rect x="14" y="52" width="40" height="40" rx="7" fill="#fbc4c4" stroke="#dd8d96"/><rect x="14" y="94" width="40" height="40" rx="7" fill="#c9dafa" stroke="#8ea6dc"/><rect x="60" y="94" width="40" height="40" rx="7" fill="#ffe9a8" stroke="#d9b347"/><rect x="106" y="94" width="40" height="40" rx="7" fill="#c9ecd2" stroke="#74b588"/></g>
+<g><rect x="218" y="52" width="40" height="40" rx="7" fill="#ffe9a8" stroke="#d9b347"/><rect x="218" y="94" width="40" height="40" rx="7" fill="#fbc4c4" stroke="#dd8d96"/><rect x="272" y="52" width="40" height="40" rx="7" fill="#c9ecd2" stroke="#74b588"/><rect x="272" y="94" width="40" height="40" rx="7" fill="#c9dafa" stroke="#8ea6dc"/></g></g>
+<g stroke="var(--muted)" stroke-width="2" stroke-linecap="round" fill="none"><path d="M6 137H154M204 137H326"/><path d="M164 94h28M185 87l8 7-8 7"/></g>
+<g font-size="14" fill="var(--text)" text-anchor="middle"><text x="80" y="26">есть</text><text x="265" y="26">надо</text></g>
+<g font-size="12" fill="#2a2f3a" text-anchor="middle"><text x="34" y="76">кр</text><text x="34" y="118">син</text><text x="80" y="118">жёл</text><text x="126" y="118">зел</text><text x="238" y="76">жёл</text><text x="238" y="118">кр</text><text x="292" y="76">зел</text><text x="292" y="118">син</text></g>
+</svg>

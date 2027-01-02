@@ -1,0 +1,598 @@
+---
+title: "The Fine Print on the Helicopter"
+description: "Why an LLM needs a check from outside, how it is built, and what a helicopter has to do with it. For a programmer who has read nothing about it."
+date: 2027-01-02
+topic: research
+draft: false
+---
+
+import Cubes from './cubes.svg';
+import TwoCycles from './two-cycles.svg';
+import Scheme from './scheme.svg';
+import RoofLabels from './roof-labels.svg';
+
+There is a professor in Arizona, Subbarao Kambhampati. Everybody calls him Rao, and so will we. For many years he has been testing whether computers can make plans. For almost as many he has been explaining that language models cannot do it on their own.
+
+I listened to [a recording of his talk](https://youtu.be/FRaOSnUkTs0) at NeurIPS 2026, a big AI conference. Rao was cheerful and openly lazy. He joked, he skated over the surface, he kept sending people to past conferences: I told you already, it was there. I think he is simply tired of repeating the same thing. After the hundredth time I would be tired too.
+
+But he put everything into [the slides](https://www.dropbox.com/scl/fi/urfwr2ky2d0dyztf69364/neuro-symbolic-talk-neurips2026-as-given.pdf?rlkey=5z3dk3b1wyfrw4pij3q4h41oo&e=3&dl=0). There are forty of them, and each one has something hidden in the corners, sometimes in a font that needs a magnifying glass. Even on the title slide one phrase is inserted from above, with a little arrow, as in a school essay. He was too lazy to retell all this. I am curious, so put the kettle on, I will do it for him.
+
+We start, as we should, with an old joke.
+
+## The man on the roof
+
+A house is flooded. A man sits on the roof and prays to be saved. A boat comes: get in! No need, says the man, God will save me. The water rises. A helicopter comes: grab the rope! No need, God will save me.
+
+Here we have to interrupt the joke. There is something written on the helicopter.
+
+<Figure plain caption="After a comic strip from Rao's slides. There is text on the side. Zooming in will not help.">
+
+![Night, storm, moon. A man sits on a roof with his eyes closed and prays, a rescue boat comes from the left, a helicopter lowers a lifebuoy from above](./roof.svg)
+
+</Figure>
+
+Rao has this joke as a comic strip on one of his slides. In his version the man on the roof demands: "Neuro-symbolic methods please!" The word is scary, the meaning is simple.
+
+"Neuro" is a neural network. It recognises familiar things and guesses what comes next. "Symbolic" is something that works with signs by exact rules, like a formula or a compiler. A neural network has an answer to everything, but it may be invented. Rules do not invent, but they do not suggest anything either. So people have long dreamed of joining them: let one half propose, and let the other half not allow it to lie.
+
+A boat passes by with "LLMs" written on it: language models, such as ChatGPT and Claude. The man let it go. It is only a neural network, it makes things up. The helicopter has a label too, but so small that nobody in the room could read it. We will read it at the end.
+
+Rao himself thinks there is nothing to wait for, everything has already arrived. A language model is excellent at proposing and bad at checking. So it has to be checked by another program, an ordinary one. Below we will see why the model fails alone, and how this pair works.
+
+If you write code with an LLM, this is exactly about your working day.
+
+## You have already done this
+
+Remember how it goes. You ask an LLM to write a function. You run the tests, one is red. You copy the error text back into the chat. The model apologises and fixes it. The tests are green, time for coffee.
+
+Let us see who does what here.
+
+**The model proposes a variant.** It writes what people usually write in such cases. This is a guess, but a directed guess: it flies roughly the right way.
+
+**The tests decide whether the variant is good.** They write no code themselves, and apologies have no effect on them.
+
+**The error text explains why.** "Test failed" is little help. "Expected 42, got 41" is almost a finished fix.
+
+And you, in this system, copy text from one window to another.
+
+This is the whole thought that was worth climbing the roof for: **the model proposes variants in the right direction, the check says "yes" or "no" and explains why.** Engineers call such a check V&V, verification and validation: was it built right, and was it the thing we asked for. From here on I will simply write "the check".
+
+But models get smarter every month. Maybe in a year they will stop making mistakes, and there will be nothing to check?
+
+To find out, we need a problem where a mistake is visible at once.
+
+## A game of blocks
+
+Such a problem exists, and it is more than fifty years old. It is called Blocksworld. It tests whether a program can plan, that is, find an order of actions that leads to a goal.
+
+There is a table, a few blocks and one hand. The rules:
+
+- you can take one block at a time;
+- you can only take a block with nothing on top of it;
+- you can put it on the table or on another free block.
+
+You are told how the blocks stand now. You have to say which moves lead to the picture you want.
+
+<Figure caption="On the left what we have, on the right what we need."><Cubes /></Figure>
+
+Try to solve it at a glance. Yellow must stand on red, and both are free. Done! Now green must go on blue, but blue is buried under a tower of two blocks. We are stuck.
+
+The right first move looks useless: take red off and put it on the table. Then yellow on red, green on blue.
+
+This is what makes planning hard. Every move is allowed, every move looks reasonable, and the order is wrong. If you have ever rolled out a new version of a service before the database migration, you have played this game.
+
+Why do scientists bother with a toy? Because everything in it is honest. The rules fit on a napkin. Any answer can be checked exactly. And to make it harder, you just add blocks.
+
+An ordinary program that searches through the moves solves such problems without mistakes. For now it stands modestly in the corner, we will come back to it. Meanwhile, the blocks were given to language models.
+
+It was 2024. Ordinary blocks, ordinary words, 600 problems. The best model of that time, LLaMA 3.1, solved 376.
+
+Six out of ten. You could think that the model understood the rules and makes careless mistakes. Like all of us.
+
+## The same blocks, other words
+
+But did it understand? Maybe it just recognised a familiar game. Many textbooks describe these blocks, and the model has read them.
+
+There is a cunning way to tell one from the other: keep the rules and change the words. This is how the second version of the game appeared, Mystery Blocksworld.
+
+| Before | After |
+|---|---|
+| pick up a block from the table | Attack |
+| nothing is on the block | Province |
+| the block is on the table | Planet |
+| the hand is empty | Harmony |
+| the block is in the hand | Pain |
+| block A is on B | A craves B |
+| take a block off another one | Feast |
+
+One and the same rule, before and after:
+
+> **Before.** You can pick up a block from the table if it is on the table, nothing is on it and the hand is empty. After that the block is in the hand.
+
+{/* two quotes, not one */}
+
+> **After.** You can attack an object if it is a planet, it is a province and there is harmony. After that the object has pain.
+
+It sounds like the charter of a cult, but the game is the same. Every old word was replaced with exactly one new word. A programmer would say that somebody renamed the variables. A compiler does not care after such a refactoring. A program that searches through the moves does not care either. Rao wrote Shakespeare's rose into the margin, rebuilt: "A block by any other name would stack as strong."
+
+On the mystery blocks the same LLaMA solved 5 problems. Also out of 600.
+
+If it derived its moves from the rules, new names would break nothing. So the first time it was led mostly by familiar words. The words disappeared, and the guess flew wherever it liked.
+
+There is no reason to scold the model. Guessing from familiar words is useful, this is how it writes code for you. The bad part is different: it gives you a correct plan and a wrong one in the same confident voice.
+
+Maybe ask the model itself to check the plan again? Rao's group tried. The model checks no better than it invents. No wonder: the question "is this right?" is answered by the same guess.
+
+We need somebody else.
+
+## Somebody else
+
+It is hard to invent a plan for the blocks and easy to check one. Take the plan and make the moves one by one. If a move is not allowed, stop and say what was in the way. Such a program takes a dozen lines, you will find it in the appendix. It has no AI in it at all.
+
+Now put the model and the check side by side and let them talk.
+
+```
+Model:  yellow on red
+        green on blue
+Check:  no.
+        Red is on top of blue.
+
+Model:  red on the table
+        yellow on red
+Check:  no.
+        Green is not in place.
+
+Model:  red on the table
+        yellow on red
+        green on blue
+Check:  yes.
+```
+
+This is the same loop as yours with the tests. Only now the errors are carried back and forth by code, not by you. Such code around a model is called a harness: it runs the model, calls the check and passes on the answer. Remember this word. It will fly in again later.
+
+<Figure caption="The main diagram of the talk, simplified. Watch the red arrow.">
+
+```mermaid
+flowchart TB
+  accDescr: A loop: a task goes to the model, the model proposes a variant, the check says yes and the work is done, or says no and explains why, and the model tries again
+  S["Task"]:::blue --> G["`**Model**
+proposes a variant`"]:::violet
+  G -->|"variant"| V["`**Check**
+ordinary program`"]:::orange
+  V no@-->|"no,<br/>and here is why"| G
+  V yes@-->|"yes"| OK(["Done"]):::green
+  class no red
+  class yes green
+```
+
+</Figure>
+
+The red arrow carries the word "why". When the model hears a bare "no", it just tries something else. When it hears "red is on top of blue", it knows which block to start with. For scheduling problems this was even measured: with explanations the model reaches a correct answer in fewer attempts.
+
+Rao and his colleagues called this scheme [LLM-Modulo](https://arxiv.org/abs/2402.01817). Modulo here means "corrected by": a language model, corrected by a check.
+
+The scheme is in good company. AlphaProof, which took on the problems of the mathematical olympiad, is built this way. So is AlphaEvolve, which looks for new algorithms: the model pours out ideas, a strict program filters them. Rao has a meme about it. A man sits at a table with a poster: "Any sane way of using LLMs in reasoning is LLM-Modulo. Change my mind."
+
+And what about an everyday problem? The model gets a list of cities, how many days to spend in each, and which pairs have a direct flight. It has to put together a trip. The check is again an ordinary program: it takes the finished plan and compares it with the conditions. Do the days add up? Is there a flight between these cities?
+
+With one attempt the model got it right 3 times out of 100. When it was given ten attempts, and was shown after each one what did not fit, it became 40 out of 100. The same model, nobody trained it further.
+
+Forty, not a hundred. There are two reasons.
+
+The check does not invent anything, it only chooses. If in ten attempts the model has not proposed one good plan, there is nothing to choose from. But at least you will know: instead of a confident mistake you get an honest "did not work out".
+
+And also: the check catches only what it checks. If it looks at the dates and does not look at the prices, you will get a trip with impeccable dates. It is exactly the same with tests.
+
+So all the work moves into the check. For the blocks it is simple, the rules are known. And what if nobody has written the rules?
+
+## The towel that stands by itself
+
+Let us look at Rao's scheme in a real project. It is not in the talk, I brought this example with me.
+
+Robots are trained in a simulator. This is a program like a computer game, only with honest physics: things in it fall, bend and tear as in real life. A robot can drop a cup there a thousand times, and nobody gets upset. But first somebody has to make the cup. And a cable, and headphones, and a scarf, and a towel, and all of them have to behave like real ones.
+
+By hand this takes long. So NVIDIA and two universities made [USDCraft v2](https://arxiv.org/abs/2612.03411), the paper came out in December 2026. A photo or a description of an object goes in. A finished object for the simulator comes out. In the middle there is an LLM that writes a program: here are the parts, here are the sizes, this one is rigid, this one is cloth, these two are fastened together.
+
+**What can go wrong.** It is not enough to draw an object. When the physics is switched on, it must not explode, fall apart or collapse into a pancake. But stable does not mean motionless, and different parts need different things. The band of the headphones is rigid: the way it was made, so it stays. A cable bends, but it does not fly to pieces. And a towel does not hold a shape at all. It lies, hangs or folds, and this is correct.
+
+Now imagine that the model copied a towel from a photo where it was hanging. The hook did not get into the frame. The result is a towel that stands in the middle of the room like a board.
+
+<Figure plain caption="Nothing suspicious.">
+
+![A sunny room. In the middle of it a towel stands upright by itself, an empty rail hangs on the wall. A robot salutes the towel](./towel.svg)
+
+</Figure>
+
+In the picture it is beautiful. Switch on the physics, and it drops into a heap. The robot will learn to fold boards, not towels.
+
+**The first loop repairs the object.** Nobody switches on the physics for every edit: it is slow, and there are many edits. But the size and the thickness of the cloth are already written in the program, so the check just calculates: cloth this thin cannot stand this high by itself. The conversation goes roughly like this:
+
+```
+Model:  a towel, made of cloth,
+        standing upright
+Check:  no. Cloth does not stand
+        like that. Lay it down
+        or fasten it.
+
+Model:  a towel, made of cloth,
+        lying on the table
+Check:  yes.
+```
+
+Do you recognise it? These are our blocks. The model proposes, the check rejects and says what to change. The whole object costs less than a dollar, this is the price of the LLM calls.
+
+But the check knows only what was written into it. Who writes it?
+
+**The second loop repairs the check itself.** They take 24 training objects, and for these they do switch on the physics. Each object is lifted, squeezed, hung up, folded. How it must behave was written down by people in advance: a scarf folds, a cable bends and stays in one piece.
+
+And here is a scarf that passed the check but refuses to fold. The model copied it from a photo together with all its curves, and they froze in it forever. The check knew nothing about such things. Then a second LLM is called. It watches the video, finds the cause and adds a rule: make flat cloth as one flat sheet. It is forbidden to repair the scarf itself, only the rules.
+
+Nobody takes the new rule on trust either. The objects are built and tested again. The scarf now folds, and the others did not break? The rule stays. In total the second LLM proposed 24 changes, and 20 got through.
+
+<Figure caption="The short loop repairs the object, the long one repairs the check."><TwoCycles /></Figure>
+
+Why two loops? The first repairs one object, and the experience disappears together with it. The second turns every breakage into a rule, and the next scarf, towel or curtain will not repeat it. It is slow and it cost 147 dollars, but you pay once.
+
+And what the people wrote down, neither model may change. Anyone who has ever repaired a red test by editing the test will understand why.
+
+So this is Rao's scheme, and twice: in the first loop the model proposes an object, in the second a rule, and both times the check decides. The paper cites 38 other works. Kambhampati is not among them, and neither is LLM-Modulo. It looks like they got there by themselves. When your scarves turn to stone, you start thinking.
+
+## And if the model checks itself?
+
+Here you should have an objection. Modern models write a long draft before they answer: "Wait… let me check again… no, that is wrong". They are called reasoning models. So the check is already inside. Why do we need another one outside?
+
+The objection is strong, and Marvin Minsky himself, one of the fathers of artificial intelligence, is on its side. His portrait takes half of one of Rao's slides, with a quote next to it: intelligence is building the test into the one who generates.
+
+With reasoning models people tried this literally. The model solves a problem many times, a check marks the correct answers, and the model is adjusted so that such answers come up more often. Here the check worked as a teacher. But when the model answers you, the teacher is not in the room.
+
+What came of it is in the picture. These are only mystery blocks, with planets and provinces, there are no ordinary ones on the chart. The length of the plan grows to the right, the share of solved problems grows upwards. The moves here are small: picking up a block is one move, putting it down is another.
+
+<Figure caption="All three lines are Mystery Blocksworld. Redrawn from Rao's slide, the values are read off by eye. Models of 2024.">
+
+```mermaid
+xychart
+  accDescr: Share of solved problems by plan length: the solver keeps 100%, the models fall to zero
+  x-axis "moves in the plan" [2, 4, 6, 8, 10, 12, 14]
+  y-axis "solved, %" 0 --> 100
+  line [100, 100, 100, 100, 100, 100, 100]
+  line [85, 83, 66, 45, 25, 15, 0]
+  line [6, 2, 0, 0, 0, 0, 0]
+```
+
+<p class="legend"><span class="green">solver</span><span class="violet">reasoning model (o1)</span><span class="orange">ordinary model (LLaMA)</span></p>
+
+</Figure>
+
+The ordinary model lies on the floor. The reasoning one, o1, takes more than 80% on short plans. Then every extra move pulls it down, and at fourteen it is there too, on the floor.
+
+And who is this, riding along the top and not falling?
+
+## The green line
+
+This is Fast Downward, a solver. There is no neural network inside. It looks at how the blocks stand and which moves are allowed now, tries them, remembers where it has already been, and goes on until it runs into the goal. Games find a path on a map in the same way, only here instead of map cells we have arrangements of blocks. Run it twice, and you will get the same thing twice. The dullest person to talk to.
+
+This is why the line is flat. Every step of the solver is exact, and however many exact steps you add up, a mistake has nowhere to come from. For a model every step is a guess. Say it guesses right in 95 cases out of 100. For two moves this is wonderful. Fourteen in a row it will guess in half of the cases, if we are lucky. A long plan is merciless to those who are almost right.
+
+It turns out funny. On the blocks the solver and the model do one and the same job, and the solver simply replaces the model. A hundred problems cost o1 42 dollars. The solver runs on a laptop for free and makes no mistakes.
+
+Then why do we need a model at all? Well, try to give the solver some real work. "I want to go to Italy with the kids, but not when it is hot". "Write a function like in the last project, only a decent one". A solver needs rules written out to the last comma. Blocks have them, Italy does not. Even with blocks, if there are very many, it will puff for hours. But notice: puff, not lie.
+
+So outside the toys the work is divided. The model understands what you want and proposes. And an exact program, a relative of the solver, checks whatever can be written down as rules.
+
+The green line is clear now. Those who fall are more interesting.
+
+## A planet or a province
+
+Why a reasoning model goes wrong is visible in its draft. Rao took another such model, DeepSeek R1, gave it the mystery blocks and hung its thoughts out over five slides. Here is the problem as the model sees it, and on the right a translation that the model does not have:
+
+```
+a craves b       a is on b
+d craves c       d is on c
+Planet: b, c     on the table
+Province: a, d   nothing on top
+Harmony          hand is empty
+
+Goal: c craves a
+```
+
+C has to go on A, but D is on C. So D goes to the table, C goes on A. You can see this already.
+
+The model sees only the left column, and the rules written in the same words. It is trying to find out whether anybody can be attacked, that is, picked up from the table. For this the same object has to be a planet and a province at once. There are none, so for now there is nobody to attack.
+
+Watch what it does with the words. First the quote, then the same thing in the language of blocks.
+
+> So maybe each object can be a province or a planet.
+
+Maybe each block either has nothing on top or is on the table? About blocks this would not even cross your mind: a block can easily be both. But about a planet and a province the thought comes by itself. They are different things, after all.
+
+> That would mean Attack is impossible initially. But that can't be right because the initial state includes Harmony, which is required for Attack.
+
+So right now nothing can be picked up from the table. But this cannot be, the hand is empty! The first sentence is correct. The model threw it away.
+
+> Let's assume that when you Attack an object X, you need X to be a Province, and there exists at least one Planet object.
+
+Let us say block X can be picked up if nothing is on it and somebody, anybody, is on the table. Now the rule is convenient. Only it is already another game.
+
+The model also complains that the problem is written unclearly. Here it is right, the part about the planets really is a mess.
+
+On the fifth slide the recording breaks off. Almost two thousand words, not a single move. At the bottom Rao added: "Large Mumbling Models"?
+
+<Figure plain caption="Two moves from victory. For some hours now.">
+
+![Night, a table under a lamp. On the table two little towers of two blocks each, untouched. A robot sits over them with its head in its hand, and above it is a cloud of unreadable scribbles](./mumble.svg)
+
+</Figure>
+
+And he has one more thing in store. A model was taught to find a path through a maze. Each problem came with a correct answer and a line of reasoning, only the reasoning was somebody else's, from another maze. Afterwards it found the path no worse than a model that was taught honestly. So the draft does not have to be related to the answer. It is interesting to read, but you do not have to believe it.
+
+## Symbols outside, habit inside
+
+Why do words get in the way so much?
+
+For an ordinary program a word is just a label. Name a variable `handEmpty`, `harmony` or `x7`, the code will work the same. The solver did not even notice that the blocks had become planets.
+
+The model writes words too, and from outside it looks like reasoning. But it is led by something else: by the combinations in which these words usually appear. "Pick up a clear block from the table" is a well-worn combination, every word pulls the correct next one. While the words fall into a familiar pattern, the result is almost logic.
+
+Attack, Planet and Harmony are familiar words too, only their pattern is foreign here. War, space, music. The rule says one thing, the words pull the other way. It looks like the model spends its strength on what these words could mean, and loses the rule itself.
+
+Now we can go back to the word "neuro-symbolic". Rao notes that a language model is already halfway there. Outside it has symbols: it reads text and produces text, a plan, code. Inside is a neural network, recognition of familiar patterns. But writing in symbols does not yet mean following the rules. While the symbols fall into a familiar pattern, you see no difference. When they stop, the text is still smooth, and the rule is lost.
+
+What is missing is the second half, the one that holds the rules. The check adds it. Symbols at the output are exactly what an ordinary program can read. And it has no habits, it does not care whether it is Planet or "on the table". If the model had simply made a move instead of thinking, the conversation would be:
+
+```
+Model:  Attack a
+Check:  no. a is not a Planet.
+```
+
+The model suspected this itself. But a suspicion in a draft can be thrown away, and a refusal from the check cannot.
+
+By the way, the slide about all this has a beautiful picture with the caption "Python code". Inside it is not Python and not even JSON: a quotation mark is lost, a comma is extra. It looks like a neural network drew it. There was nobody to check.
+
+The word "wait" looks like a check. But a check is when somebody looked at the blocks and said "no".
+
+Here is some advice for every day. Call things in your code by their usual names: it will be easier for the model to guess. And whether to believe it, let somebody decide who does not care about names.
+
+## When there is no undo
+
+Until now a wrong plan cost nothing. Nobody moved any blocks, the towel fell inside a game. But now models are given tools: files, mail, a console. Such a model is called an agent. It takes steps in the real world, and it often starts before the plan is ready.
+
+Sometimes this is not a problem. The agent spoiled the code, you rolled it back in git, life goes on. In such a world you can do without thinking at all: try something at random, go back, try again, one day you will wander to the goal. Stupid, slow, but safe.
+
+And there are worlds with places that have no way out. The agent ran `rm -rf` in the wrong folder. It sent an email to the whole company. Rao's list also has a broken leg: the robot missed a step, and you will not get it back to the top of the stairs. At least not in one piece.
+
+<Figure plain caption="The environment has been reset. The leg has not been informed.">
+
+![Night. A robot with its leg in a cast sits at the foot of a staircase and presses a big red button. The wire from the button ends in a plug that lies on the floor](./leg.svg)
+
+</Figure>
+
+Mathematicians have a word for the first world: **ergodic**. It means that from any place you can get to any other, including back. Git is ergodic. A staircase is not.
+
+Now look at how agents are tested. The agent made a mistake, the test pressed reset, everything went back to the start, we try again. A reset button makes any world ergodic: the leg is whole, the files are in place, nobody received the email. According to Rao, popular tests are built exactly like this. They cannot tell you whether the agent would fall off a cliff, because there are no cliffs in them. This is a crash test where somebody forgot to put up the wall. The agent passes it with top marks and goes to work, and there it finds a staircase and no reset.
+
+So the check has to stand **before** the action. The rule is simple: an agent may look at anything, but it may change something in the world only after a check. The harder it is to undo an action, the stricter the check.
+
+To see agents in a test that does have a wall, Rao's group took a game with moves of no return. In Sokoban a warehouse keeper pushes boxes around. There is no way to pull them, so a box driven into a corner will stay there forever, and the level can no longer be finished. The best models failed 20 to 45% of the levels.
+
+But mostly it was not the corners that let them down. The models also had an "I give up" button. Press it, and the game is over, no way back. The models pressed it on levels that could still be finished. The button came from the harness, out of habit: support bots have a similar one, "call a human".
+
+The most dangerous move was added to the game by people. And an ordinary program that searches through the moves would answer "I give up" with: too early, the level can still be finished.
+
+Before you give an agent a button, imagine that it will press it.
+
+## The whole diagram
+
+Now we have all the parts and can put together the main picture of the talk. Here it is, in the same layout as Rao's.
+
+<Figure big caption="A free retelling of Rao's slide."><Scheme /></Figure>
+
+It looks like a metro map, but it says one thing: **the LLM proposes, V&V accepts or rejects and explains why.**
+
+Two people enter the diagram from the left. You bring the task, and an expert brings the rules: what is allowed in this trade and what is not. An LLM helps the expert to write them down as a checker, Rao calls it a critic. Only the green ribbon goes out, a solution that everybody agreed with.
+
+Now by numbers.
+
+1. You and the model make the task precise.
+2. The model proposes a plan and hangs it on a shared board, the Plan Blackboard.
+3. The plan goes to the critics. For each of them it is translated into a language they understand, this is the job of the Reformatter.
+4. The critics vote. Everybody agrees: the plan becomes a solution. At least one is against: the plan is rejected.
+5. The Meta Controller collects the remarks into a new prompt, the Backprompt, and gives it to the model. This is where the word "why" travels. Then step 2 again.
+6. Accepted solutions go into a store.
+7. The model is trained further on that store.
+
+**Steps two to five are fast.** The model corrects this particular plan, but nothing changes in its head. Tomorrow it will make the same mistake.
+
+**Six and seven are slow.** After the extra training the model guesses better. This is the same check that worked as a teacher when reasoning models were made.
+
+**There are two kinds of critics.** A compiler, tests and the rules of the blocks report a fact, yes or no. But whether a text is clear and a letter is polite, a compiler will not say. For this people write a rubric, a list of questions with points, and ask another model to answer them, an LLM judge. It reports an opinion. The opinion is useful, but it is a guess again, only with a gavel. So a soft critic may find fault, but it may not overrule a red test.
+
+Notice what is not in the diagram: an arrow that takes the trained model around the check. However much you train it, the plan still goes through the critics.
+
+## Who has arrived
+
+Back to the roof. The water is high, and the man is waiting for neuro-symbolic AI, so that a neural network would propose and exact rules would not allow it to lie. He thinks they will be joined inside one machine, and he looks at the sky.
+
+Near the end of the talk Rao shows the same comic strip again. The man has not moved. The helicopter hangs above him, and on its side, if you walk right up to the screen, it says: **HARNESS VERIFIERS**.
+
+The harness we know. Verifiers are those who check. Your tests, your compiler, and the script that freed you from copying.
+
+A neural network proposes, exact rules check, the harness carries the word "why" between them. The model still makes things up, only what it makes up does not get past the check. This is exactly what the man on the roof was waiting for. He just imagined it somehow more solemn.
+
+<Figure plain caption="The same place, the same time. Now you can read the text."><RoofLabels /></Figure>
+
+Meanwhile the rescue arrived long ago, and nobody saved money on it. Billions of dollars are already in the boat, and they are not yours. It is fast, it is mass-produced, and there is a free seat. You do not have to build the helicopter either: a compiler, tests and an agent harness are freely available. Climb in and enjoy the ride.
+
+And the joke ends like this. The man drowned, went to heaven and asks: "Why did you not save me?"
+
+"I sent you a boat and a helicopter."
+
+<details>
+<summary>Appendix: all 40 slides, in fine print</summary>
+
+For those who will open the [slides](https://www.dropbox.com/scl/fi/urfwr2ky2d0dyztf69364/neuro-symbolic-talk-neurips2026-as-given.pdf?rlkey=5z3dk3b1wyfrw4pij3q4h41oo&e=3&dl=0) or the [recording](https://youtu.be/FRaOSnUkTs0). Here are the terms, numbers and jokes that Rao hid in the corners. The essay is clear without them.
+
+#### Slides 1–6. Title, plane, roof
+
+- **Slide 1, title:** "Reasoning Models are Already Neuro-Symbolic". Above it "(and Agentic Systems)" is added in brackets, and an arrow shows where to insert it. The title is released together with its diff.
+- **Slide 1, epigraph:** "Dubito. Ergo Cogito. Ergo Sum." I doubt, therefore I think, therefore I am.
+- **Slide 1, the fish in the corner:** the NEMO logo, "Neuro-Symbolic Embodied Intelligence". The letters are N, S, E, I. Where M and O come from is not explained.
+- **Slide 2:** a photo from a plane. Rao is finishing the talk, the map on the screen shows Nukuʻalofa, this is Tonga. On the laptop the title is still different: "LLMs are Already Neuro-Symbolic". The predicate survived until the end of the flight, the subject had to be changed.
+- **Slide 3, inside:** symbolic reasoning "may or may not necessarily trump" work on unreadable vectors. Maybe better, maybe not, and not necessarily. Three insurance policies for one verb.
+- **Slide 3, outside:** no insurance, the word is must. Think with whatever you like, report in words.
+- **Slide 3, terms:** Explainable AI explains to a human why it decided so. Advisable AI takes advice in human language: "no meetings on Fridays". The diagram is from the talk "Symbols as a Lingua Franca", AAAI 2022.
+- **Slide 4:** a collage with no title and no theses. A talk from 2022, a stack of his own books, an AI Magazine cover "Challenges of Human-Aware AI", a workshop "Beyond Nodding & Pointing". The meaning of the slide: I told you so.
+- **Slide 4, a book:** "Explainable Human-AI Interaction". On slide 38 its author explains why you should not trust the "thoughts" of a model.
+- **Slide 5, labels:** the border is "Discrete, interpretable, composable", the core is "Continuous, latent, implicit". Separate signs can be read, combined and checked piece by piece, vectors cannot.
+- **Slide 5, tool call:** a model's request for an action. The model runs nothing itself, the harness does, so the check can come before the run. The arc at the bottom is "The External Symbolic Environment": people, APIs, calculators, databases.
+- **Slide 6, labels:** on the roof "NEURO-SYMBOLIC METHODS PLEASE!", on the water "Flood of activations" and "deep learning", on the boat "LLMs". Activations are the numbers that run inside a neural network.
+- **Slide 6, three frames:** the roof, then the boat, then the helicopter. In all three the man sits in the same pose.
+- **Slide 6, number in the corner:** the sixth page is numbered 11. Where the other five slides are, Rao knows.
+
+#### Slides 7–13. Why the model does not plan by itself
+
+- **Slide 7, two systems:** a scheme from psychology. System 1 answers at once, System 2 calculates and checks. An LLM, according to Rao, is a giant System 1. Where a human has System 2, it has a question mark.
+- **Slide 7, arrows:** in a human "Memoization / Compilation" goes down, what was thought through becomes a skill, and "Higher order regularities" go up, a model of the world grows out of experience. An LLM has Pretraining on the internet and Finetuning on task data instead. In place of billions of years of evolution there is the caption "Vaswani", the first author of the transformer paper.
+- **Slide 8, a reservation:** LLMs do not plan "in Autonomous Modes", that is, alone, without a check from outside. The whole argument is about this.
+- **Slide 8, table:** PlanBench as of 27 August 2024. LLaMA 3.1 405B with no example in the prompt: 376 of 600 on ordinary blocks, 5 of 600 on renamed ones. The best result on renamed blocks belongs to GPT-4 with one example: 26 of 600.
+- **Slide 8, disguise:** there is Deceptive, misleading words (pick-up became attack), and Random, random letters. The second problem, Logistics, is about trucks and planes.
+- **Slide 9, dictionary:** Attack is pick up from the table, Succumb is put on the table, Overcome is put on another block, Feast is take off another block. Province: nothing on top. Planet: on the table. Harmony: the hand is empty. Pain: I am holding it. Craves: is on. The version with these words is called Mystery Blocksworld.
+- **Slide 9, my reservation:** the renamed prompt is also written worse. "Province other object" does not say directly which object is meant. Part of the failure may be on the conscience of the text.
+- **Slide 9, plaque:** "A block by any other name would stack as strong. The Bard". A rose smells like a rose whatever you call it. A block, as it turns out, does not.
+- **Slide 10, charts:** the number of blocks on the horizontal axis, from 3 to 20. The classical planner Fast Downward keeps 100% at any number. The LLM curves fall, even if you write the algorithm itself into the prompt. The paper is called "Chain of Thoughtlessness".
+- **Slide 10, lines under the pictures:** the last two lines are covered by the charts, but in the PDF you can select them with a mouse. One: a model will not improve its answer by checking itself, because it cannot check. The other is about the "Clever Hans effect": a human writes "think again" until the correct answer appears, and gives a hint without noticing it.
+- **Slide 10, one more paper:** "Do Think Tags Really Help LLMs Plan?", about ReAct, where a model alternates thoughts and actions.
+- **Slide 11:** "Making Blocks World Great Again!" In the abstract of an ICLR 2026 paper the blocks became a "real-world planning benchmark". The paper itself is about reinforcement learning, and it has something useful: under policy gradient the answers become the same with time, and a second attempt gives nothing.
+- **Slide 12:** a post by Yann LeCun: real reasoning needs search, and LLMs do not have it, Rao, do you agree? 1,497 likes. Next to it, again, the question mark from slide 7.
+- **Slide 13:** Rao's paper "How to make System 1 LLMs show System 2 competencies?". A hint: System 2 can be compiled into System 1. This is how reasoning models appeared, slides 19–21.
+
+#### Slides 14–18. LLM-Modulo
+
+- **Slide 14, the main diagram:** redrawn in the chapter "The whole diagram". A human makes the task precise (1), the model puts a plan on the shared board (2), the Reformatter translates the plan into the language of the critics (3), they check it (4), the Meta Controller collects the remarks into a new prompt (5). Rao's "why" is written sideways along a thin line: "Critic Yes/No, Style, Constructive Feedback".
+- **Slide 14, the name:** a reference to SAT modulo theories, where a universal solver works together with narrow checkers. More in [The Parrot Gets Glasses](/the-parrot-gets-glasses/).
+- **Slide 14, Plan Blackboard:** a shared board with the current plan. A technique from the AI systems of the seventies.
+- **Slide 14, Reformatter:** the weak spot. If the translator makes a mistake, the critic will conscientiously check the wrong plan.
+- **Slide 14, critics:** binary ones say yes or no, constructive ones explain, style ones judge taste. In the margin: Simulators, Learned World Models. A simulator is a critic too.
+- **Slide 14, Meta Controller:** it also looks after variety, so that the model does not keep bringing the same plan.
+- **Slide 14, arrows 6 and 7:** checked solutions pile up as Synthetic Data, and the model can be trained further on them.
+- **Slide 14, the separate frame:** how to make a critic. An expert knows the subject, an LLM helps to write it down.
+- **Slide 15, the whole table:** from one attempt to ten rounds.
+    - GPT-4o: Travel Planner 8.33 → 23.89%, Trip Planning 3.43 → 40.00%, Meeting Planning 49.10 → 59.80%, Calendar Scheduling 56.10 → 83.30%.
+    - GPT-4o-mini: 2.78 → 15.00%, 6.18 → 12.06%, 32.80 → 51.90%, 36.90 → 61.60%.
+    - Claude 3.5 Sonnet: 4.44 → 25.00%, 39.43 → 47.00%, 57.10 → 69.5%, 72.90 → 88.80%.
+- **Slide 16, upper chart:** Trip Planning by the number of cities. With three cities GPT-4o in the loop solves more than 90%, with ten a few percent. The loop moves the cliff, it does not remove it.
+- **Slide 16, lower chart:** how many past failed plans to show to the model. Up to five or ten it helps, after that it is flat.
+- **Slide 17:** "LLMs can't quite verify themselves". A partial check and a check by a list of criteria, a rubric, are allowed: "Any Verification". The last line is in square brackets: "[Connection to harnesses]".
+- **Slide 18:** AlphaGeometry, AlphaProof, FunSearch and AlphaEvolve are built the same way: an LLM supplies ideas, a strict checker filters them. The big money goes into extra training, to raise the "density of good guesses".
+- **Slide 18, the "Change my mind" meme:** "Any sane way of using LLMs in reasoning is LLM-Modulo External Verifiers!" Rao's tweet in reply to AlphaProof's "silver medal" at the mathematical olympiad. The quotation marks are his.
+
+#### Slides 19–24. Reasoning models
+
+- **Slide 19:** a quote from Minsky and his portrait. "Intelligence is integrating Test part of Generate-Test into Generate part".
+- **Slide 20, two columns:** an ordinary LLM is trained on texts from the internet, then trained further so that its answers are "more palatable". A reasoning model is the same thing plus two more: test-time scaling, more computation per request, and post-training on data that passed a verifier. As an example of the first, LLM Modulo stands in brackets.
+- **Slide 20, the bottom line:** "Multi-modality is an orthogonal issue". Pictures and sound have nothing to do with this conversation: a model with eyes does not become a checker because of them.
+- **Slide 21, where the data comes from:** "Compute converted to Data". A "reasoning web" is added to the "fact web". Intermediate tokens are taken from people, from classical solvers or from the models themselves. A note: "lots of mythos here!"
+- **Slide 21, two ways:** SFT, we teach on ready pairs of question and solution, with the steps. RL, the model makes k attempts itself, and the GRPO method strengthens those that are better than the group average.
+- **Slide 21, the diagram at the bottom:** with a lucky addition to the prompt the answer is better than without it. "The holy grail is learning the skolem function for PA": teach the model to find such an addition for any problem by itself. A Skolem function, from logic, is exactly what turns "a hint exists" into "here it is".
+- **Slide 22, charts:** Mystery Blocksworld, the length of the shortest plan on the horizontal axis. o1-preview starts at about 85% and falls to zero by 14 moves, o1-mini by 10. The planner Fast Downward: 100% everywhere.
+- **Slide 22, price of 100 problems:** ordinary models from $0.02 to $1.80, o1-mini $3.69, o1-preview $42.12. Prices of 2024.
+- **Slide 22, unsolvable problems:** a separate line, "particularly worse on 'unsolvable' instances".
+- **Slide 23, the whole text:** ordinary LLMs use declarative symbolic knowledge (what is true), reasoning systems use procedural knowledge too (how to do it).
+- **Slide 24:** the comic strip from slide 6, frame by frame. The number in the corner is 31.
+
+#### Slides 25–30. Agents
+
+- **Slide 25:** agents start to act "before completing and verifying the plan". Either the problem is conditional, and without acting you cannot find out what is next, or the agent is greedy. The consequences: safety and an unreachable goal. It is harmless only in ergodic environments, "where a random walk will also get the agent to the goal".
+- **Slide 26, ergodicity:** the name for an environment where any state can be reached from any other. There a mistake can always be repaired. Planning matters most where this is not so.
+- **Slide 26, robustness:** the probability that the plan reaches the goal and does not get stuck. In an ergodic environment you can "blunder on".
+- **Slide 26, the bottom line:** "Top-k correctness is not sufficient in non-ergodic environments". The metric "at least one attempt of k succeeded" is fine while attempts are free. A simulator with a reset button hides the irreversibility of the real world.
+- **Slide 27, left:** τ-bench, TravelPlanner and their relatives are "ergodified by construction". They cannot measure whether the agent would fall off a cliff, "because there are no cliffs".
+- **Slide 27, right:** PlanBench-Gym. The properties of the environment are set on purpose, not received by accident: do the subgoals get in each other's way, how many traps and corners a level has. Sokoban levels are built from the end, by pulling the boxes off the goals, so a solution always exists. Metrics: extra moves under a fixed budget, and the share of failures.
+- **Slide 28, paper:** "Analyzing Agentic Benchmarks under Negative Subgoal Interactions", Gangal, Kalwar, Kambhampati. Negative subgoal interaction: you reach one subgoal and break another. The blocks are exactly like this.
+- **Slide 28, results:** on the blocks Claude Sonnet 5 in its best setting solves everything, but when subgoals interfere, only about half of its solutions are optimal. Open models (Qwen3.6, GLM-5.2, Gemma 4) show the same picture. In Sokoban frontier models fail 20–45% of the levels.
+- **Slide 28, diagram of the environment:** an agent is an LLM plus a harness (Context, Tools, Prompts). The environment checks whether the conditions of a move hold: pre(a) ⊆ s. Yes: the state changes, s′ = (s − del(a)) ∪ add(a). No: Rejection Feedback, "pre(a) not in s". This is our check for the blocks, only bigger.
+- **Slide 28, a detail with consequences:** a harness that does not let a bad move through makes the environment softer. It protects the agent and hides its inability to plan: instead of a failure you see only extra steps.
+- **Slide 29, left:** "step tax", 8–9% of extra steps, the same for closed and open models.
+- **Slide 29, right:** "The models lack the wisdom to tell the solvable from the unsolvable". On slide 22 the model was solving the unsolvable, here it gives up on the solvable.
+- **Slide 29, the main sentence:** "Harness feedback is a verifier signal… What it internalizes is exactly what the harness encodes, no more". If you train a model on the answers of a check for long enough, it will learn exactly what is checked. The "I give up" button too.
+- **Slide 30, title:** "Full RSI runs two loops: harness rewrites climb to M\*, weight updates raise it". RSI is recursive self-improvement: a system improves the thing that improves it. M\* is the best you can get from any harness with the same weights.
+- **Slide 30, check:** "external check: tests, Lean, VAL; not self-report". VAL checks plans, like our check for the blocks, only grown up.
+- **Slide 30, the real world:** "absorbing states: rm \*, breaches, broken legs".
+- **Slide 30, footnote:** "a sandbox leak (Hugging Face 2026) escapes into the non-ergodic world".
+- **Slide 30, two loops:** the system improves in two ways. The first loop rewrites the code around the model: fast, but no higher than the ceiling set by the weights. The second floor of USDCraft v2 is built like this. The second loop trains the weights themselves: slow, but it raises the ceiling. The danger of the first loop is that it can delete its own safety catches.
+
+<Figure caption="Redrawn from slide 30. The blue loop changes the code, the pink one the weights.">
+
+```mermaid
+flowchart TB
+  accDescr: Two loops: the first rewrites the harness, fast; the second trains the weights of the LLM, slowly
+  L["`**LLM**
+weights`"]:::violet --> H["`**Harness**
+code: checks, tools`"]:::orange
+  H --> W["`**World**
+a sandbox
+or the real one`"]:::teal
+  W a1@--> P1["`**Loop 1**
+rewrite the code
+fast`"]:::blue
+  P1 a2@--> H
+  W b1@--> P2["`**Loop 2**
+train the weights
+slow`"]:::red
+  P2 b2@--> L
+  class a1,a2 blue
+  class b1,b2 red
+```
+
+</Figure>
+
+#### Slides 31–38. Mumbling
+
+- **Slide 31:** what a model writes to itself may have no outside meaning. What crosses the border with the world must have one: solutions can be checked (by a human or, for example, by Lean), tool calls match an API. And the "so-called thinking traces"?
+- **Slide 32, a collection of human words:** "aha moments", "thoughts", backtracking, self-verification. Four clippings from papers:
+    - DeepSeek-R1 in Nature: the model writes "Wait, wait. Wait. That's an aha moment", and the authors admit that it is an aha moment for them too.
+    - DeepSeek-R1 Thoughtology: reasoning is sorted into stages, from Problem Definition to Final Answer.
+    - s1: when the model wants to finish, the word "Wait" is added, and it thinks on. In the example this is how the third letter r in raspberry is found.
+    - Four "habits" (checking, subgoals, going back, working from the goal) in Qwen and Llama. Qwen had them, and they grow with training. Llama did not have them, and training did not help.
+- **Slide 33:** the problem is copied correctly, the move from the goal is correct. "Hmm, the initial conditions are a bit complex". There are four blocks.
+- **Slide 34:** "Wait" nine times. R1 confuses a property with a type: "maybe each object can be a province or a planet".
+- **Slide 35:** three readings of Attack in turn. The correct one is rejected because Harmony is true: the hand is empty, so something must be there to take. R1 also notes, correctly, that the problem is written imprecisely. It has nobody to ask.
+- **Slide 36:** the same argument a second time, almost word for word, then "Let's assume".
+- **Slide 37:** "Assuming this, let's proceed". The Feast rule is read correctly, although it is written by the same template as Attack. And at once the wrong block is chosen: A is taken off B, while D has to be taken off C.
+- **Slide 38, title:** "Can we get safety by reading 'thoughts'?" The answer: no obligatory meaning, no guarantee.
+- **Slide 38, chart:** the share of somebody else's reasoning in the training, from 0 to 100%. Accuracy is about 80% at the ends and about 40% in the middle. The mixture is the worst. On some of the mazes that do not look like the training ones, accuracy is low at any share.
+- **Slide 38, the rest:** what helps a model and what a human can understand are often different things. "Reasoning" on display causes false trust. The length of the reasoning does not tell you how hard the problem is. If you need meaning in the intermediate steps, it has to be taught separately: process reward models, where every step is graded, or their "poor cousins", rewards for the format.
+
+#### Slides 39–40. The end
+
+- **Slide 39:** the playlist "Rao's Talks & Interviews", 129 videos and a QR code. The closest to this essay is "On the Role of Verifiers and Thinking Traces in Reasoning Models" from ICML 2026, 49 minutes. There is also a talk where humans and LLMs are called two great systems separated by a common language.
+- **Slide 40, conclusion:** LLMs, reasoning models and agents are already neuro-symbolic from outside. They get declarative knowledge in pretraining and procedural knowledge in post-training. "LLMs are generators of plausible symbolic artifacts that are interpreted/verified/executed by external symbolic systems". There is one exception: intermediate tokens.
+- **Slide 40, a typo:** "prompts, are back prompts" instead of "and". The last slide had no critic either.
+- **Slide 40, what is missing:** ergodicity, Sokoban and the two loops. The newest things did not get into the conclusion.
+
+#### USDCraft v2, which is not in the talk
+
+- **Who is who:** the program of an object is written by GPT-6 Astra, the harness is edited by Claude Opus 5.5. Different models on different floors.
+- **The rule about cloth:** it is a mistake if the height of a free-standing piece is more than ten bending lengths (H/L<sub>b</sub> > 10). The bending length shows at what size cloth starts to bend under its own weight.
+- **What is in the twenty changes:** 7 stability rules, 4 checks and hints without simulation, 9 repairs of the checks inside the simulation. Almost half of the work went into repairing the judge.
+- **What is in the four refusals:** one broke an object that worked, one static check disagreed with the simulation, two were withdrawn by the agent.
+- **Scale:** 24 objects for debugging, 4 rounds, the improvement loop cost $147.
+- **The difference from Rao's scheme:** there an expert builds the critics with the help of an LLM. Here an agent does, and the expert sets the expected behaviour. The weights of the model do not change, only the harness learns.
+
+#### The check for the blocks
+
+```python
+def verify(plan, on, goal):
+    on = dict(on)  # what is on what
+    for x, to in plan:
+        top = {b: a for a, b in on.items()}
+        for y in (x, to):
+            if y != "table" and y in top:
+                return f"{y}: {top[y]} is on top"
+        on[x] = to
+    for x, to in goal.items():
+        if on[x] != to:
+            return f"{x}: not in place"
+    return None  # accept
+```
+
+</details>
